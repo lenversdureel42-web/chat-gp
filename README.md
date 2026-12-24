@@ -1,13 +1,17 @@
-# Chat GP sur iPhone — version sécurisée 1
+# Chat GP sur iPhone — version sécurisée 2
 
 Une course de motos que le chat de ton live TikTok pilote : **MOTO** pour rejoindre la grille, **TURBO** pour accélérer, **BOX** pour les pneus.
 
 ## Ce qui a changé dans cette version
 
+- **8 circuits au lieu de 3** : Circuit des Pins, Circuit du Lac, Circuit des Dunes, **Circuit Néon** (ville de nuit, immeubles éclairés), **Circuit du Volcan** (roches et coulées de lave), **Circuit de la Neige** (sapins enneigés), **Circuit du Port** (eau et conteneurs) et **Circuit de la Jungle** (végétation dense). Chaque circuit a son tracé, ses couleurs, son décor et ses panneaux de virages. Le nom du circuit s'affiche en haut de l'écran, en grille comme en course.
+- **Rotation** : avec le réglage Circuit sur **« Chacun son tour »**, les 8 circuits défilent manche après manche, jamais deux fois le même de suite. Tu peux aussi choisir un circuit précis dans Réglages → Course → Circuit.
+- **Réglages → Tests → Circuit suivant** : nouveau bouton pour prévisualiser chaque circuit hors live, sans attendre la fin d'une manche. Le résultat affiche le nom du circuit et son numéro, par exemple « ✅ Circuit suivant : Circuit Néon (4/8) ». Ferme les Réglages pour le voir.
+
 - **Sécurité des pseudos** : le même système que Marco, côté serveur ET côté page. Un pseudo qui contient une insulte, de la haine, de l'extrémisme ou un autre sujet interdit — même collé, séparé par des points, en chiffres-lettres ou en orthographe phonétique — ne rejoint pas la grille et n'est jamais affiché. Le jeu montre seulement : « Un pilote au pseudo interdit a été recalé. » Les messages du chat restent non affichés et non lus à voix haute : seuls MOTO, TURBO et BOX comptent.
 - **Réglages → Connexion TikTok** : champ pseudo TikTok, champ clé API Euler Stream (masqué), boutons **Connecter** / **Déconnecter** / **Effacer la clé enregistrée**, et l'état de connexion en gros : non connecté, connexion en cours, connecté au live, live pas encore détecté, ou erreur expliquée simplement.
-- **Réglages → Tests (hors live)** : boutons Pilote normal, Pseudo interdit, TURBO, BOX, Cadeau, Likes, Plusieurs pilotes, Réinitialiser la manche. Ils passent par le même chemin que le vrai chat, filtre compris.
-- Repère **« Chat GP — version sécurisée 1 »** en haut des Réglages, pour vérifier ce qui tourne après la mise en ligne.
+- **Réglages → Tests (hors live)** : boutons Pilote normal, Pseudo interdit, TURBO, BOX, Cadeau, Likes, Plusieurs pilotes, Réinitialiser la manche, Circuit suivant. Ils passent par le même chemin que le vrai chat, filtre compris.
+- Repère **« Chat GP — version sécurisée 2 »** en haut des Réglages, pour vérifier ce qui tourne après la mise en ligne.
 
 ## Mise en ligne, étape par étape
 
@@ -39,14 +43,15 @@ Deux endroits possibles, au choix :
 À faire avant tout live, dans l'ordre. Résultat attendu à chaque étape :
 
 1. Ouvre ton adresse Render dans Safari → le jeu s'affiche, grille « Prochaine course ».
-2. Bouton **Réglages** → en haut, tu lis **« Chat GP — version sécurisée 1 »**. Sinon, c'est encore l'ancienne version : attends le redéploiement Render et recharge.
+2. Bouton **Réglages** → en haut, tu lis **« Chat GP — version sécurisée 2 »**. Sinon, c'est encore l'ancienne version : attends le redéploiement Render et recharge.
 3. Écris ton pseudo TikTok (sans le @), colle ta clé Euler si tu en as une, appuie sur **Connecter** → l'état passe à « Connexion en cours », puis « Live pas encore détecté » tant que tu n'es pas en live. C'est normal hors live.
 4. Descends jusqu'à **Tests (hors live)** et appuie sur **Pilote normal (MOTO)** → « ✅ Pilote normal : il a rejoint la grille. »
 5. Appuie sur **Pseudo interdit (test)** → « 🛡️ Pseudo interdit : recalé, pseudo non affiché. » et, en fermant les Réglages, la bande rouge « Un pilote au pseudo interdit a été recalé. » Aucun pseudo interdit visible nulle part.
 6. Appuie sur **Plusieurs pilotes** → « ✅ Plusieurs pilotes : 6/6 sur la grille. »
 7. **Passer à l'étape suivante** en haut des Réglages pour démarrer la course, puis rouvre les Réglages et teste **TURBO**, **BOX**, **Cadeau**, **Likes** → chaque bouton répond avec un ✅.
 8. **Réinitialiser la manche** → nouvelle grille, compte à rebours reparti.
-9. **Déconnecter** → l'état affiche « Déconnecté. » **Effacer la clé enregistrée** → le champ clé se vide.
+9. **Circuit suivant** plusieurs fois → le résultat affiche chaque circuit à son tour (Pins, Lac, Dunes, Néon, Volcan, Neige, Port, Jungle, puis ça recommence). Ferme les Réglages pour voir le circuit choisi, son nom est en haut de l'écran. Avec Circuit sur « Chacun son tour », la rotation continue toute seule à chaque manche.
+10. **Déconnecter** → l'état affiche « Déconnecté. » **Effacer la clé enregistrée** → le champ clé se vide.
 
 ## À chaque live
 
