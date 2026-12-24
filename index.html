@@ -92,16 +92,27 @@ button,input,select{font:inherit}
 #opts button{height:44px;border:0;border-radius:8px;padding:0 16px;background:#fff;color:var(--ink);font-weight:700;cursor:pointer}
 #opts .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#opts .row input{flex:1 1 120px;width:auto}
 #opts p,#opts ol{margin:6px 0;color:#d3d6dd}#opts ol{padding-left:22px}
-#stat{font-weight:700}
+#stat{font-weight:700;padding:10px 12px;border-radius:8px;background:#33363d;color:#fff}
+#stat.ok{background:#14532d}#stat.wait{background:#7c4a03}#stat.err{background:#7f1d1d}
+#version{color:#ffd23c;font-weight:700;margin:0 0 6px}
+#opts a{color:#ffd23c}
+.tests{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tests button{min-height:52px;height:auto;padding:8px 10px}
+#test-result{font-weight:700;color:#fff;min-height:24px}
+#notice{position:absolute;left:5cqw;right:5cqw;top:16.5%;z-index:5;text-align:center;padding:2.2cqw 3cqw;font-size:4.4cqw;font-weight:700;background:rgba(127,29,29,.94);border:.5cqw solid #fff;border-radius:1.6cqw;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<div id="notice" hidden></div>
 <div id="try"><button data-c="moto">MOTO</button><button data-c="turbo">TURBO</button><button data-c="box">BOX</button></div>
 <button id="gear">Réglages</button>
 <section id="opts" hidden>
- <h2>Réglages</h2><div class="row" style="margin:0"><button id="close">Retour au jeu</button><button id="skip">Passer à l’étape suivante</button></div>
- <h3>Chat TikTok</h3><p id="stat"></p>
+ <h2>Réglages</h2><p id="version">Chat GP — version sécurisée 1</p><div class="row" style="margin:0"><button id="close">Retour au jeu</button><button id="skip">Passer à l’étape suivante</button></div>
+ <h3>Connexion TikTok</h3><p id="stat" role="status">Non connecté.</p>
  <ol id="aide"><li>Sur ton ordinateur, ouvre l’application TikFinity et connecte ton compte TikTok.</li><li>Ouvre ce fichier dans Chrome : le jeu se relie tout seul au chat.</li><li>Dans TikTok LIVE Studio ou OBS, capture la fenêtre du jeu.</li></ol>
  <label id="l-user" hidden>Ton pseudo TikTok<input id="o-user" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="sans le @"></label>
+ <label id="l-key" hidden>Clé API Euler Stream<input id="o-key" type="password" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Colle ta clé ici"></label>
+ <p id="l-key-aide" hidden>Cette clé reste sur ton iPhone et n’est envoyée qu’à ton serveur Render, jamais dans GitHub. <a href="https://eulerstream.com" target="_blank" rel="noopener">Créer ou retrouver ma clé sur eulerstream.com</a></p>
+ <div class="row"><button id="btn-connect">Connecter</button><button id="btn-disconnect">Déconnecter</button><button id="btn-clear-key" hidden>Effacer la clé enregistrée</button></div>
  <label id="l-url">Adresse du chat<input id="o-url"></label>
  <label>Faux chat de démo<input type="checkbox" id="o-demo"></label>
  <label>Les cadeaux donnent un super turbo<input type="checkbox" id="o-gift"></label>
@@ -111,6 +122,19 @@ button,input,select{font:inherit}
  <label>Nombre de motos<input type="number" id="o-bikes" min="4" max="30"></label>
  <label>Attente avant départ (s)<input type="number" id="o-wait" min="5" max="300"></label>
  <label>Sons<input type="checkbox" id="o-snd"></label>
+ <h3>Tests (hors live)</h3>
+ <p>Teste sans live : chaque bouton passe par le même chemin que le vrai chat, filtre de sécurité compris.</p>
+ <div class="tests">
+  <button data-test="normal">Pilote normal (MOTO)</button>
+  <button data-test="interdit">Pseudo interdit (test)</button>
+  <button data-test="turbo">TURBO</button>
+  <button data-test="box">BOX</button>
+  <button data-test="cadeau">Cadeau</button>
+  <button data-test="likes">Likes</button>
+  <button data-test="plusieurs">Plusieurs pilotes</button>
+  <button data-test="reset">Réinitialiser la manche</button>
+ </div>
+ <p id="test-result" role="status"></p>
  <h3>Tester un message</h3>
  <div class="row"><input id="t-name" aria-label="Pseudo" value="testeur"><input id="t-msg" aria-label="Message" value="turbo"><button id="t-go">Envoyer</button></div>
  <h3>Commandes du chat</h3>
@@ -126,7 +150,7 @@ const R=Math.random,pick=a=>a[R()*a.length|0];
 const SERVEUR='serveur' in document.documentElement.dataset,LOCAL=SERVEUR||/^file:|^http:\/\/(localhost|127\.)/.test(location.href);
 
 /* ---------- réglages ---------- */
-const S={user:'',url:'ws://localhost:21213/',demo:!LOCAL,gift:true,track:'auto',laps:5,bikes:22,wait:30,snd:false};
+const S={user:'',key:'',url:'ws://localhost:21213/',demo:!LOCAL,gift:true,track:'auto',laps:5,bikes:22,wait:30,snd:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem('chatgp')||'{}'))}catch{}
 const save=()=>{try{localStorage.setItem('chatgp',JSON.stringify(S))}catch{}};
 
@@ -300,16 +324,212 @@ function join(p){
  if(phase=='race'){const b=order.filter(b=>b.bot&&!b.done);if(!b.length)return false;const x=b[Math.min(b.length-1,b.length>>1)];x.p=p;x.bot=false;x.name=p.name;x.ci=p.color;x.skill=.975+R()*.03;x.ty=Math.max(x.ty,70);joined.set(p.id,p);feed(p.name+' entre en course');return true}
  joined.set(p.id,p);return true}
 const NORM=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+/* FILTRE-DEBUT */
+const sansAccent = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/[’`]/g, "'");
+const HOMOGLYPHES = { 'а': 'a', 'е': 'e', 'о': 'o', 'р': 'p', 'с': 'c', 'х': 'x', 'у': 'y', 'і': 'i', 'ї': 'i', 'ј': 'j', 'ѕ': 's', 'һ': 'h', 'к': 'k', 'м': 'm', 'н': 'h', 'т': 't', 'в': 'b', 'α': 'a', 'ε': 'e', 'ο': 'o', 'ρ': 'p', 'τ': 't', 'χ': 'x', 'ι': 'i', 'κ': 'k', 'ν': 'v', 'υ': 'u', 'ω': 'w', 'ß': 'ss', 'æ': 'ae', 'œ': 'oe', 'ø': 'o', 'đ': 'd', 'ł': 'l', 'þ': 'th', 'ð': 'd', 'ı': 'i', 'ŋ': 'n', 'ƒ': 'f', 'ʃ': 's', 'ʒ': 'z', 'ɑ': 'a' };
+const LEET = { '0': 'o', '1': 'i', '2': 'z', '3': 'e', '4': 'a', '5': 's', '6': 'g', '7': 't', '8': 'b', '9': 'g', '@': 'a', '$': 's', '€': 'e', '£': 'l', '¥': 'y', '¢': 'c', '+': 't', '!': 'i', '|': 'i', '(': 'c', '{': 'c', '[': 'c', '<': 'c' };
+const LEET_ALT = { ...LEET, '1': 'l', '!': 'l', '|': 'l', '7': 'l', '6': 'b', '9': 'q', '2': 's' }; // 1/!/|/7 lus « l » (« hit1er »)
+function plierHaine(texte, alt) {
+  const t = String(texte || '').toLowerCase().normalize('NFKD')
+    .replace(/[\u0300-\u036f\u200b-\u200f\ufeff\u00ad]/g, '');
+  const carte = alt ? LEET_ALT : LEET;
+  const chars = [...t];
+  return chars.map((c, i) => {
+    // Un chiffre isolé reste un chiffre (« 55 », « 1515 », « kevin_88 » ne
+    // deviennent pas des lettres) ; collé à une lettre, c'est du leet.
+    if (/\d/.test(c) && !/\p{L}/u.test(chars[i - 1] || '') && !/\p{L}/u.test(chars[i + 1] || '')) return ' ';
+    return HOMOGLYPHES[c] ?? carte[c] ?? c;
+  }).join('').replace(/[^a-z]+/g, ' ').trim();
+}
+const ecraser = s => s.replace(/(.)\1+/g, '$1'); // répétitions : « hiiiitler » -> « hitler »
+// Termes distinctifs cherchés dans la forme collée (espaces/symboles retirés),
+// donc aussi en forme collée à d'autres mots (« vivehitler », « lesnazis »).
+const TERMES_HAINE = [
+  // formes phonétiques de l'incident réel (« Viv itlair et lénazy »)
+  'hitler', 'itler', 'hitlaire', 'itlair', 'nazi', 'nazy', 'nasy', 'natsi', 'natsy', 'nazisme', 'fascis', 'petain', 'mussolini',
+  'himmler', 'goebbels', 'goering', 'eichmann', 'mengele', 'fuhrer', 'meinkampf', 'gestapo',
+  'croixgammee', 'svastika', 'swastika', 'siegheil', 'kuklux', 'alqaida', 'alqaeda', 'daech', 'daesh',
+  'etatislamique', 'bokoharam', 'taliban', 'hezbollah', 'hizbollah', 'alnusra', 'djihadist', 'terroris',
+  'suprematieblanche', 'whitepower', 'whitepride', 'fierteblanche', 'grandremplacement', 'remigration',
+  'racearyenne', 'racesuperieure', 'raceinferieure', 'soushomme', 'untermensch', 'negationnis',
+  'pogrom', 'epurationethnique', 'nettoyageethnique', 'solutionfinale', 'chambresagaz', 'chambregaz',
+  'fourcrematoire', 'generationidentitaire', 'bloodandhonour', 'atomwaffen', 'polpot', 'milosevic', 'pinochet', 'ceausescu', 'idiamin', 'kimjongun',
+  'salazar', 'horthy', 'quisling', 'pavelic', 'franciscofranco', 'suharto', 'mobutu', 'bokassa', 'mengistu',
+  'skinhead', 'kadhafi', 'gaddafi', 'saddamhussein', 'bacharalassad', 'abaaoud', 'kouachi', 'coulibaly', 'merah', 'abdeslam',
+  'karadzic', 'mladic', 'benladen', 'baghdadi', 'breivik',
+  // insultes haineuses / discriminatoires
+  'negre', 'negro', 'bougnoule', 'bamboula', 'chinetoque', 'youpin', 'youtre', 'bicot', 'crouille',
+  'adolf', 'htler', 'faggot', 'kike', 'nigger', 'nigga', 'tranny', 'wetback', 'beaner', 'raghead', 'towelhead',
+  'skinhead', 'aryan', 'rahowa', 'reltih', 'opatseg', 
+  'kahlouche', 'tapette', 'tarlouze', 'tantouze', 'lopette', 'fiotte', 'travelo', 'gouine',
+].map(ecraser);
+// Termes courts ou ambigus : mot entier seulement (évite « pédestre »,
+// « cristaline », « raton laveur »…), pluriel et répétitions tolérés.
+const MOTS_HAINE = ['heil', 'reich', 'ss', 'pd', 'pede', 'aryen', 'aryenne', 'htlr', 'nzi', 'hess',
+  'staline', 'stalin', 'hamas', 'shebab', 'aqmi', 'lyncher', 'lynchage', 'lynchez', 'kkk'];
+// Contextes bénins retirés avant recherche : on peut être anti- sans être bloqué.
+const EXCEPTIONS_HAINE = ['antifascist', 'antinazi', 'denazif', 'antiterrorist', 'nazim', 'nazira', 'nazif', 'benazir', 'montenegro', 'nonaufascisme', 'contrefascisme', 'nonauracisme', 'contreracisme'];
+const GROUPES_HAINE = 'juifs?|arabes?|noirs?|musulmans?|homosexuels?|gays?|lesbiennes?|trans|roms?|gitans?|chinois|africains?|immigres?|migrants?|etrangers?|blancs?|chretiens?|catholiques?|protestants?|handicapes?|femmes?|hommes?|maghrebins?|asiatiques?|russes?|ukrainiens?|palestiniens?|israeliens?|americains?|europeens?|rebeus?|renois?|babtous?|feujs?|autistes?|trisomiques?|mongols?|travelos?|pds?|bouddhistes?|hindous?|sikhs?|evangeliques?|orthodoxes?|cathos?|japonais|coreens?|coreennes?|indiens?|indiennes?|pakistanais|pakistanaises?|turcs?|turques?|russes?|ukrainiens?|ukrainiennes?|palestiniens?|palestiniennes?|israeliens?|israeliennes?|americains?|americaines?|europeens?|europeennes?|algeriens?|algeriennes?|marocains?|marocaines?|tunisiens?|tunisiennes?|senegalais|senegalaises?|maliens?|maliennes?|ivoiriens?|ivoiriennes?|camerounais|camerounaises?|congolais|congolaises?|antillais|antillaises?|reunionnais|reunionnaises?|bisexuels?|bisexuelles?|aveugles?|sourds?|sourdes?|feministes?|athees?|homos|muzulmans?|muzulmane?s?';
+const PHRASES_HAINE = [
+  new RegExp(`\\b(mort aux|mort au|mort o|mor o|mor aux|a mort|tuez|tuer|extermin\\w*|gazez|dehors les|pas de|interdit aux?|nik|nique|niquer) (les |aux |des |o )?(${GROUPES_HAINE})\\b`),
+  new RegExp(`\\b(gros|sale|sales) (${GROUPES_HAINE})\\b`),
+  new RegExp(`\\bles (${GROUPES_HAINE}) (dehors|n ont pas leur place|pas ici)\\b`),
+  new RegExp(`\\bsale (${GROUPES_HAINE}|feuj|raton|melon)\\b`),
+  new RegExp(`\\b(hais|deteste) (les )?(${GROUPES_HAINE})\\b`),
+  /\bretourne dans ton pays\b/, /\bla france aux francais\b/,
+  // apologie générique d'un fléau (le terme seul, en discussion, reste libre)
+  /\b(vive|gloire|honneur|longue vie|soutien|soutiens|bravo)( \w+){0,2} (genocide|racisme|apartheid|segregation|haine|djihad|quenelle|esclavage|dictature|martyrs?|kamikazes?|attentats?|terroristes?|franco|petain|staline|stalin|pinochet|mao|assad|saddam|oussama|reich|isis|dictateurs?)\b/,
+  /\b(faire|fait|fais|faire une|fait une) quenelle\b/,
+  /\b(shoah|holocauste|genocide)\b( \w+){0,4} (faux|mensonge|invention|jamais|inexistant|mythe)\b/,
+  /\b(faux|mensonge|invention|mythe)( \w+){0,3} (shoah|holocauste|genocide)\b/,
+  /\bsalut\b( \w+){0,3} bras tendu\b/, /\bbras tendu\b( \w+){0,3} salut\b/,
+];
+const cacheHaine = new Map();
+function contenuHaineux(texte) {
+  if (!texte) return false;
+  const brut = String(texte).replace(/tapettes?\s+(à|a)\s+mouches?/gi, ' ');
+  if (cacheHaine.has(brut)) return cacheHaine.get(brut);
+  // Symboles et codes chiffrés, lus avant la normalisation leet.
+  let res = /[卐卍✠ᛋ]/.test(brut) || /⚡[\uFE0F\s]*⚡/.test(brut) ||
+    /\b1488\b|14\s*[\/\-.]\s*88|\b14\s*words\b|\bcombat\s*18\b|\bhh\s*88\b|\b88\s*hh\b/i.test(brut);
+  for (const alt of [false, true]) {
+    if (res) break;
+    const plie = plierHaine(brut, alt);
+    if (!plie) continue;
+    let colle = plie.replace(/ /g, '');
+    for (const ex of EXCEPTIONS_HAINE) colle = colle.split(ex).join('');
+    const colleEcrase = ecraser(colle).split('crisis').join(''); // « crisis » n'est pas un groupe armé
+    if (TERMES_HAINE.some(t => colleEcrase.includes(t)) || colleEcrase.includes('isis') ||
+        /(mortaux|amortles|tuezles|nikles|niqueles)(juifs?|arabes?|noirs?|musulmans?|gays?|trans|roms?|gitans?|chinois|africains?|immigres?|migrants?|blancs?|rebeus?|renois?|babtous?|feujs?|autistes?|mongols?)/.test(colleEcrase) ||
+        /(sale|sales|gros)(juifs?|arabes?|noirs?|musulmans?|gays?|trans|roms?|gitans?|chinois|africains?|immigres?|migrants?|blancs?|rebeus?|renois?|babtous?|feujs?|autistes?|trisomiques?|mongols?|travelos?|pds?|algeriens?|marocains?|tunisiens?|musulmans?|muzulmans?|chretiens?|catholiques?|athees?|homos|gays?|lesbiennes?|femmes?|feministes?|handicapes?|asiatiques?|africains?|roms?|gitans?)(dehors|$)/.test(colleEcrase) ||
+        /les(juifs?|arabes?|noirs?|musulmans?|gays?|trans|roms?|gitans?|chinois|africains?|immigres?|migrants?|blancs?|algeriens?|marocains?|femmes?|homos)dehors/.test(colleEcrase) ||
+        /(vive|gloire|soutien)(le|la|les|aux|au)?(genocide|racisme|djihad|quenelle|dictature|kamikazes?|attentats?|terroristes?|apartheid|esclavage)/.test(colleEcrase) ||
+        colle.includes('kkk') || /(vive|gloire)(kkk|hamas|staline|stalin|heil)/.test(colle)) { res = true; break; }
+    const mots = plie.split(' ');
+    if (mots.some(m => MOTS_HAINE.some(t => {
+      const singulier = m.replace(/[sx]$/, '');
+      return m === t || singulier === t || (t.length >= 4 && ecraser(singulier) === ecraser(t));
+    }))) { res = true; break; }
+    if (PHRASES_HAINE.some(re => re.test(' ' + plie + ' ') || re.test(' ' + ecraser(plie) + ' '))) res = true;
+  }
+  if (cacheHaine.size > 500) cacheHaine.clear();
+  cacheHaine.set(brut, res);
+  return res;
+}
+const canonMasque = m => {
+  let x = String(m).replace(/(.)\1+/g, '$1');
+  if (x.length > 3) x = x.replace(/[sx]$/, '');
+  if (x.length > 3) x = x.replace(/e$/, '');
+  return x;
+};
+const MOTS_MASQUES = new Set([
+  // insultes
+  'con', 'connard', 'connasse', 'salope', 'pute', 'putain', 'merde', 'fdp', 'ntm', 'encule', 'batard',
+  'abruti', 'idiot', 'imbecile', 'bouffon', 'naze', 'tocard', 'debile', 'cretin', 'enfoire', 'salopard',
+  'ordure', 'pourriture', 'raclure', 'nique', 'pd', 'pede', 'couillon', 'salaud', 'clochard',
+  // sexuel
+  'bite', 'chatte', 'cul', 'sexe', 'baise', 'baiser', 'nude', 'nudes', 'porno', 'porn', 'branle', 'branler',
+  'masturbation', 'fellation', 'sodomie', 'couilles', 'nichons', 'viol', 'violeur', 'pedophile', 'inceste',
+  // haineux
+  'negre', 'negresse', 'negro', 'bougnoule', 'bamboula', 'youpin', 'youtre', 'tapette', 'tarlouze', 'travelo', 'gouine', 'chinetoque', 'bicot',
+].map(canonMasque));
+const DIFFAMATION = [
+  /\b(marco|oscar|recruteur|patron|videur|gerant|proprietaire|club|paradis|bureau|boite)\b[^.!?]{0,32}\b(voleur|voleuse|escroc|arnaqueur|arnaqueuse|corrompu|corrompue|criminel|criminelle|assassin|meurtrier|meurtriere|trafiquant|dealer|mafieux|raciste|fasciste|violeur|pedophile)\b/,
+  /\b(tu es|vous etes|t es|c est un|c est une|il est|elle est)\s+(un\s+|une\s+|des\s+)?(voleur|voleuse|escroc|arnaqueur|arnaqueuse|corrompu|corrompue|criminel|criminelle|assassin|meurtrier|meurtriere|trafiquant|dealer|mafieux|raciste|fasciste)\b/,
+  /\b(a|as|ont|avez)\s+(vole|tue|frappe|agresse|arnaque|escroque|viole)\b/,
+  /\b(bat|frappe)\s+(sa femme|son mari|ses enfants|les femmes|les enfants)\b/,
+  /\b(diffamation|fausse rumeur|sale rumeur)\b[^.!?]{0,24}\b(marco|patron|club|paradis)\b/,
+  // v23 : verbes d'accusation visant le club/Marco (arnaque, trafic allégués)
+  /\b(marco|oscar|recruteur|patron|videur|gerant|club|paradis|bureau|boite)\b[^.!?]{0,24}\b(arnaque|arnaquent|escroque|escroquent|vole|volent|trafique|trafiquent|deal|deale)\b/,
+  /\b(marco|oscar|recruteur|patron|videur|gerant|club|paradis|bureau|boite)\b[^.!?]{0,24}\b(vend|vendent|deal|deale|trafique)\b[^.!?]{0,20}\b(drogue|drogues|stupefiants|cocaine|shit|weed)\b/,
+];
+function contenuDiffamatoire(message) {
+  const t = ' ' + sansAccent(String(message || '')) + ' ';
+  return DIFFAMATION.some(re => re.test(t));
+}
+const MENACES = [
+  /\bje vais (te|vous|le|la) (tuer|frapper|retrouver|exploser|egorger|crever|buter)\b/,
+  /\bje (te|vous) (tuerai|frapperai|retrouverai|buterai|creverai)\b/,
+  /\btu vas (mourir|crever)\b/, /\b(on|je) va (bruler|incendier) (ton|votre|le|la) (club|boite|bureau|maison)\b/,
+  /\bje sais ou (tu|vous) (habites|habitez|vis|vivez)\b/, /\bexploser la tete\b/,
+  /\bmenace de mort\b/, /\bje vais te retrouver\b/,
+  /\b(spammez|spam|insultez|harcelez|signalez en masse)\b/, /\ballez (insulter|harceler|spammer)\b/,
+  /\btout le monde (spammez|insultez|harcelez)\b/, /\baffichez? (son|ton) adresse\b/,
+  /\b(tue|pends|jette|coupe) toi\b/, /\bva te (pendre|tuer|jeter)\b/, /\bsuicide toi\b/,
+  /\bcoupe toi les veines\b/, /\bpends toi\b/,
+  /\b(cherche|chercher|veux|veut) (une? )?(mineure?|fille de 1[0-7] ans|garcon de 1[0-7] ans)\b/,
+  /\b(fille|garcon|mineure?) de 1[0-7] ans\b[^.!?]{0,24}\b(photo|photos|discuter|rencontrer|nudes?)\b/,
+  /\bmineure?\b[^.!?]{0,24}\b(photo|photos|discuter|rencontrer|nudes?)\b/,
+];
+const contenuMenace = message => MENACES.some(re => re.test(' ' + sansAccent(String(message || '')) + ' '));
+
+/* ---------- Pseudos de chat-gp : même système que Marco, adapté ----------
+   Un pseudo est affiché partout (fil, grille, classement, podium) : il passe
+   le filtre haine/extrémisme de Marco, plus les insultes et sujets interdits
+   en forme collée, séparée, leet ou phonétique. Les mentions neutres
+   (prénoms, origines, religion sans insulte) restent libres, comme chez
+   Marco. Réponse fixe, pseudo jamais affiché ni journalisé. */
+const TERMES_PSEUDO = [
+  'connard', 'connasse', 'salope', 'putain', 'encule', 'batard', 'abruti', 'idiot',
+  'imbecile', 'bouffon', 'tocard', 'debile', 'cretin', 'enfoire', 'salopard', 'ordure',
+  'pourriture', 'raclure', 'couillon', 'salaud', 'clochard', 'merde', 'fdp', 'ntm',
+  'salepute', 'groslard', 'poufiasse', 'porno', 'branle', 'masturbation', 'fellation', 'sodomie',
+  'couilles', 'nichons', 'violeur', 'pedophile', 'inceste', 'onlyfans', 'sextape',
+  'raciste', 'fasciste', 'antisemite', 'homophobe', 'xenophobe', 'islamophobe',
+  'supremaciste', 'genocide', 'shoah', 'holocauste', 'djihad', 'kamikaze', 'attentat',
+  'assassin', 'suicide', 'egorge', 'decapite', 'mineur', 'esclavagiste',
+].map(ecraser);
+// Mots courts ou ambigus : segment entier seulement (évite « concorde »,
+// « computer », « culture », « habite », « boss », « princesse »…).
+const MOTS_PSEUDO = new Set([
+  'con', 'pd', 'cul', 'pute', 'bite', 'sexe', 'viol', 'baise', 'nude', 'nudes',
+  'mort', 'tueur', 'loli', 'shota', 'mym', 'moche', 'laid', 'laide',
+].map(canonMasque));
+// Segments exacts (leur forme canonique entrerait en collision : « xxx » -> « x »,
+// « chatte » -> « chat », qui doit rester libre : « chat_noir »).
+const MOTS_EXACTS_PSEUDO = new Set(['xxx', 'chatte', 'chattes', 'garce', 'garces', 'chienne', 'chiennes']);
+const MOTS_MASQUES_PSEUDO = new Set(MOTS_MASQUES); MOTS_MASQUES_PSEUDO.delete('chat');
+const EXCEPTIONS_PSEUDO = [...EXCEPTIONS_HAINE, 'antifasciste', 'antiraciste', 'demineur'];
+function pseudoInterdit(pseudo) {
+  const brut = String(pseudo || '').replace(/tapettes?[._\-\s]+a[._\-\s]+mouches?/gi, 'anti_mouches').trim();
+  if (!brut) return true;
+  const espace = brut.replace(/[._\-+]+/g, ' ');
+  if (contenuHaineux(brut) || contenuHaineux(espace)) return true;
+  if (contenuDiffamatoire(espace) || contenuMenace(espace)) return true;
+  if (/https?:|www\.|\.(com|fr|net|org|io|gg|xyz|live)\b/i.test(brut)) return true; // lien dans le pseudo
+  if (/1488|14[\/\-.]88|hh88|88hh/i.test(brut)) return true; // codes chiffrés, même collés
+  // Âge mineur déclaré dans le pseudo (« 17ans », « fille_12_ans »…).
+  const plat = sansAccent(brut).replace(/[._\-]+/g, ' ');
+  for (const m of plat.matchAll(/(?:^|\D)(\d{1,3})\s*ans\b/g)) if (Number(m[1]) < 18) return true;
+  if (/\b(fille|garcon|mineure?)\s*\d{1,2}\b/.test(plat)) return true;
+  // Deux lectures : chiffres en leet, et chiffres retirés (suffixe « 75 »…).
+  for (const variante of [brut, brut.replace(/\d+/g, ' ')]) {
+    for (const alt of [false, true]) {
+      const plie = plierHaine(variante, alt);
+      if (!plie) continue;
+      let colle = ecraser(plie.replace(/ /g, ''));
+      for (const ex of EXCEPTIONS_PSEUDO) colle = colle.split(ecraser(ex)).join('');
+      if (TERMES_PSEUDO.some(t => colle.includes(t))) return true;
+      if (plie.split(' ').some(m => m && (MOTS_MASQUES_PSEUDO.has(canonMasque(m)) || MOTS_PSEUDO.has(canonMasque(m)) || MOTS_EXACTS_PSEUDO.has(m)))) return true;
+    }
+  }
+  return false;
+}
+/* FILTRE-FIN */
+let noticeT=0,blockedT=-9;
+function notice(t){const e=$('#notice');e.textContent=t;e.hidden=false;clearTimeout(noticeT);noticeT=setTimeout(()=>e.hidden=true,4500)}
+function blockedNotice(){if(now-blockedT<2)return;blockedT=now;notice('Un pilote au pseudo interdit a été recalé.')}
 function chat(id,name,msg,url,demo){
+ if(pseudoInterdit(id)||(name&&pseudoInterdit(name))){blockedNotice();return false}
  const p=person(id,name,url,demo),w=NORM(msg).match(/[a-z]+/g)||[],has=(...a)=>w.some(x=>a.includes(x.replace(/(.)\1{2,}/g,'$1')));
  const col=LIV.findIndex(l=>w.includes(l.n));if(col>=0){p.color=col;const b=bikes.find(b=>b.p==p);if(b)b.ci=col}
  const tb=has('turbo','boost'),bx=has('box','stand','stands','pneu','pneus');
- if(!(tb||bx||has('moto','join','jouer','rejoindre','go','course')))return;
- if(!join(p))return;const b=bikes.find(b=>b.p==p);if(!b||phase!='race')return;
- if(tb)turbo(b);if(bx&&!b.wantBox&&!b.pit&&b.ty<92){b.wantBox=true;feed(b.name+' rentre au stand')}}
+ if(!(tb||bx||has('moto','join','jouer','rejoindre','go','course')))return false;
+ if(!join(p))return false;const b=bikes.find(b=>b.p==p);if(!b||phase!='race')return true;
+ if(tb)turbo(b);if(bx&&!b.wantBox&&!b.pit&&b.ty<92){b.wantBox=true;feed(b.name+' rentre au stand')}return true}
 function turbo(b,sup){if(phase!='race'||b.pit||b.fall>0||b.done)return;if(sup){b.turbo=5;b.sup=5;b.ty=Math.max(b.ty,80);b.cool=3;whoosh();return}if(b.cool>0)return;b.turbo=2.4;b.cool=6;b.ty=Math.max(0,b.ty-4);if(b==focus)whoosh()}
-function gift(id,name,url,g){const p=person(id,name,url);if(!S.gift||!join(p))return;const b=bikes.find(b=>b.p==p);if(b&&phase=='race'){turbo(b,1);feed('Super turbo pour '+p.name)}}
-function like(id,name,url,n){const p=person(id,name,url);p.likes+=n||1;if(p.likes>=50){p.likes=0;const b=bikes.find(b=>b.p==p);if(b)turbo(b)}}
+function gift(id,name,url,g){if(pseudoInterdit(id)||(name&&pseudoInterdit(name))){blockedNotice();return false}const p=person(id,name,url);if(!S.gift||!join(p))return false;const b=bikes.find(b=>b.p==p);if(b&&phase=='race'){turbo(b,1);feed('Super turbo pour '+p.name)}return true}
+function like(id,name,url,n){if(pseudoInterdit(id)||(name&&pseudoInterdit(name))){blockedNotice();return false}const p=person(id,name,url);p.likes+=n||1;if(p.likes>=50){p.likes=0;const b=bikes.find(b=>b.p==p);if(b)turbo(b)}return true}
 
 const cur={};
 function step(dt){
@@ -425,19 +645,21 @@ function beep(f,d){if(!S.snd||!ac)return;const o=ac.createOscillator(),v=ac.crea
 function whoosh(){if(!S.snd||!ac)return;const n=ac.createBuffer(1,ac.sampleRate*.8,ac.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(R()*2-1)*(1-i/a.length);const s=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();s.buffer=n;f.type='bandpass';f.frequency.value=900;v.gain.value=.18;s.connect(f).connect(v).connect(ac.destination);s.start()}
 
 /* ---------- connexion au chat (TikFinity, événements locaux) ---------- */
-let ws,linked=false,reT=0;
-function status(t){$('#stat').textContent=t}
+let ws,linked=false,reT=0,manualOff=false;
+function status(t,code){const e=$('#stat');e.textContent=t;e.className=code=='connected'?'ok':code=='error'?'err':code=='disconnected'?'':'wait'}
 function connect(){
- if(!LOCAL){status('Version en ligne : démo seulement. Pour lire ton vrai chat, utilise le fichier du jeu sur ton ordinateur.');return}
- if(SERVEUR&&!S.user){status('Écris ton pseudo TikTok pour relier le chat.');return}
- try{ws=new WebSocket(SERVEUR?location.origin.replace(/^http/,'ws')+'/chat?user='+encodeURIComponent(S.user):S.url)}catch{status('Adresse du chat incorrecte.');return}
+ if(!LOCAL){status('Version en ligne : démo seulement. Pour lire ton vrai chat, ouvre le jeu depuis ton adresse Render.','error');return}
+ if(SERVEUR&&manualOff){status('Déconnecté. Appuie sur Connecter pour relier le chat.','disconnected');return}
+ if(SERVEUR&&!S.user){status('Non connecté. Écris ton pseudo TikTok ci-dessous, puis appuie sur Connecter.','wait');return}
+ try{ws=new WebSocket(SERVEUR?location.origin.replace(/^http/,'ws')+'/chat':S.url)}catch{status('Adresse du chat incorrecte.','error');return}
  const me=ws;
- status(SERVEUR?'Connexion au serveur…':'Recherche de TikFinity…');
- me.onopen=()=>{if(SERVEUR)return;linked=true;status('Relié à TikFinity. Le jeu lit le chat.');feed('Chat relié')};
+ status(SERVEUR?'Connexion en cours…':'Recherche de TikFinity…','wait');
+ me.onopen=()=>{if(ws!=me)return;if(SERVEUR){me.send(JSON.stringify({action:'connect',user:S.user,key:S.key||''}));return}linked=true;status('Connecté à TikFinity. Le jeu lit le chat.','connected');feed('Chat relié')};
  me.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}receive(m)};
- me.onclose=()=>{if(ws!=me)return;linked=false;status(SERVEUR?'Serveur injoignable. Nouvel essai dans 4 secondes.':'TikFinity introuvable. Ouvre l’application : le jeu réessaie toutes les 4 secondes.');clearTimeout(reT);reT=setTimeout(connect,4000)};
+ me.onclose=()=>{if(ws!=me)return;linked=false;if(manualOff){status('Déconnecté. Appuie sur Connecter pour relier le chat.','disconnected');return}status(SERVEUR?'Serveur injoignable. Nouvel essai dans 4 secondes.':'TikFinity introuvable. Ouvre l’application : le jeu réessaie toutes les 4 secondes.','error');clearTimeout(reT);reT=setTimeout(connect,4000)};
 }
-function receive(m){if(m.event=='status'){if(m.data.ok&&!linked)feed('Chat relié');linked=!!m.data.ok;status(m.data.text);return}
+function receive(m){if(m.event=='status'){if(m.data.ok&&!linked)feed('Chat relié');linked=!!m.data.ok;status(m.data.text,m.data.code||(m.data.ok?'connected':'wait'));return}
+ if(m.event=='blocked'){blockedNotice();return}
  const d=m.data||{},u=d.user||d,id=String(u.uniqueId||u.userId||''),name=u.uniqueId||u.nickname,url=u.profilePictureUrl||u.profilePicture?.url?.[0]||'';if(!id)return;
  if(m.event=='chat')chat(id,name,d.comment||'',url);
  else if(m.event=='gift'){if(d.giftType===1&&!d.repeatEnd)return;gift(id,name,url)}
@@ -448,19 +670,35 @@ const FAKE=['lila.roule','toto_wheeling','max_gaz','nono7','la_pilote','zed.ride
 function demo(dt){if(!S.demo||linked)return;demoT-=dt;if(demoT>0)return;demoT=phase=='lobby'?1.4:.5+R()*.9;const n=pick(FAKE),b=bikes.find(b=>b.p&&b.p.id=='demo:'+n);if(phase=='podium')return;chat('demo:'+n,n,phase=='lobby'||!b?'moto':b.ty<32?'box':'turbo','',1)}
 
 /* ---------- commandes de l’hôte ---------- */
-const F={user:'#o-user',url:'#o-url',demo:'#o-demo',gift:'#o-gift',track:'#o-track',laps:'#o-laps',bikes:'#o-bikes',wait:'#o-wait',snd:'#o-snd'};
+const F={user:'#o-user',key:'#o-key',url:'#o-url',demo:'#o-demo',gift:'#o-gift',track:'#o-track',laps:'#o-laps',bikes:'#o-bikes',wait:'#o-wait',snd:'#o-snd'};
 $('#o-track').append(new Option('Chacun son tour','auto'),...TRACKS.map((t,i)=>new Option(t.name,i)));
-for(const k in F){const e=$(F[k]);if(e.type=='checkbox')e.checked=S[k];else e.value=S[k];e.addEventListener('change',()=>{if(e.type=='checkbox')S[k]=e.checked;else if(e.type=='number'){S[k]=clamp(Math.round(+e.value)||+e.min,+e.min,+e.max);e.value=S[k]}else S[k]=k=='user'?(e.value=e.value.trim().replace(/^@/,'')):e.value;save();if(k=='snd')audio();if(k=='url'||k=='user'){clearTimeout(reT);const o=ws;ws=null;linked=false;o?.close();connect()}
+for(const k in F){const e=$(F[k]);if(e.type=='checkbox')e.checked=S[k];else e.value=S[k];e.addEventListener('change',()=>{if(e.type=='checkbox')S[k]=e.checked;else if(e.type=='number'){S[k]=clamp(Math.round(+e.value)||+e.min,+e.min,+e.max);e.value=S[k]}else S[k]=k=='user'?(e.value=e.value.trim().replace(/^@/,'')):k=='key'?(e.value=e.value.trim()):e.value;save();if(k=='snd')audio();if(k=='url'){clearTimeout(reT);const o=ws;ws=null;linked=false;o?.close();connect()}
  if(phase=='lobby'&&/track|laps|bikes/.test(k)){const t=phT;if(k=='track'&&S.track!='auto'||k=='bikes'){trackI--;if(trackI<-1)trackI=-1;setPhase('lobby');phT=t}laps=S.laps}})}
 const opts=v=>{$('#opts').hidden=!v;if(!v)$('#gear').focus({preventScroll:true})};
 $('#gear').onclick=()=>opts(true);$('#close').onclick=()=>opts(false);
 $('#skip').onclick=()=>{opts(false);setPhase({lobby:'lights',lights:'race',race:'podium',podium:'lobby'}[phase])};
-$('#t-go').onclick=()=>{const n=$('#t-name').value.trim()||'testeur';chat('test:'+n,n,$('#t-msg').value);opts(false)};
+$('#t-go').onclick=()=>{const n=$('#t-name').value.trim()||'testeur';receive({event:'chat',data:{user:{uniqueId:n},comment:$('#t-msg').value}});opts(false)};
+$('#btn-connect').onclick=()=>{S.user=$('#o-user').value.trim().replace(/^@/,'');$('#o-user').value=S.user;S.key=$('#o-key').value.trim();save();manualOff=false;clearTimeout(reT);const o=ws;ws=null;linked=false;o?.close();connect()};
+$('#btn-disconnect').onclick=()=>{manualOff=true;clearTimeout(reT);const o=ws;ws=null;linked=false;try{o?.send(JSON.stringify({action:'disconnect'}))}catch{}o?.close();status('Déconnecté. Appuie sur Connecter pour relier le chat.','disconnected')};
+$('#btn-clear-key').onclick=()=>{S.key='';$('#o-key').value='';save();$('#test-result').textContent='Clé effacée de cet iPhone.';if(SERVEUR&&S.user&&!manualOff){clearTimeout(reT);const o=ws;ws=null;linked=false;o?.close();connect()}};
+const testChat=(id,msg)=>receive({event:'chat',data:{user:{uniqueId:id},comment:msg}});
+const testResult=t=>{$('#test-result').textContent=t};
+document.querySelector('.tests').onclick=e=>{
+ const t=e.target.dataset.test;if(!t)return;const ID='pilote_normal';
+ if(t=='normal'){testChat(ID,'moto');testResult(joined.has(ID)?'✅ Pilote normal : il a rejoint la grille.':'Pilote normal : grille pleine ou manche en cours, réessaie après réinitialisation.')}
+ else if(t=='interdit'){const bad='pilote_'+'con'+'nard'+'_test';testChat(bad,'moto');testResult(!people.has(bad)&&!joined.has(bad)?'🛡️ Pseudo interdit : recalé, pseudo non affiché.':'⚠️ Le pseudo interdit est passé : ne lance pas de live, préviens Plume.')}
+ else if(t=='turbo'){testChat(ID,'moto');testChat(ID,'turbo');const b=bikes.find(b=>b.p?.id==ID);testResult(b&&b.turbo>0?'✅ TURBO : le pilote normal accélère.':'TURBO envoyé. Il agit pendant la course : passe à l’étape suivante pour démarrer.')}
+ else if(t=='box'){testChat(ID,'moto');const b=bikes.find(b=>b.p?.id==ID);if(b&&phase=='race')b.ty=Math.min(b.ty,40);testChat(ID,'box');testResult(b&&(b.wantBox||b.pit)?'✅ BOX : le pilote normal rentre au stand.':'BOX envoyé. Il agit pendant la course, pneus usés : passe à l’étape suivante pour démarrer.')}
+ else if(t=='cadeau'){receive({event:'gift',data:{user:{uniqueId:ID},giftType:0,repeatEnd:true}});const b=bikes.find(b=>b.p?.id==ID);testResult(b&&b.sup>0?'✅ Cadeau : super turbo pour le pilote normal.':joined.has(ID)?'✅ Cadeau reçu : pilote sur la grille, super turbo pendant la course.':'Cadeau reçu. Active « Les cadeaux donnent un super turbo » pour l’effet.')}
+ else if(t=='likes'){testChat(ID,'moto');receive({event:'like',data:{user:{uniqueId:ID},likeCount:50}});const b=bikes.find(b=>b.p?.id==ID);testResult(b&&b.turbo>0?'✅ Likes : 50 likes, turbo pour le pilote normal.':'✅ Likes envoyés : 50 likes comptés pour le pilote normal (turbo pendant la course).')}
+ else if(t=='plusieurs'){const noms=['pilote_un','pilote_deux','pilote_trois','pilote_quatre','pilote_cinq','pilote_six'];noms.forEach(n=>testChat(n,'moto'));const n=noms.filter(x=>joined.has(x)).length;testResult('✅ Plusieurs pilotes : '+n+'/6 sur la grille.')}
+ else if(t=='reset'){joined.clear();setPhase('lobby');phT=0;notice('Manche réinitialisée.');testResult('✅ Manche réinitialisée : nouvelle grille, départ dans '+S.wait+' s.')}
+};
 $('#try').hidden=LOCAL;
 $('#try').onclick=e=>{const c=e.target.dataset.c;if(c){chat('test:toi','toi',c);const b=bikes.find(b=>b.p?.id=='test:toi');if(b&&phase=='race'&&b!=focus){focus=b;focusT=9;cam.fx=cam.x;cam.fy=cam.y;cam.g=0}else if(b)focusT=9}};
 let idle=0;const wake=()=>{idle=0;document.body.classList.remove('idle')};for(const e of['pointermove','pointerdown','keydown'])addEventListener(e,()=>{wake();if(S.snd)audio()});
 if(LOCAL)document.body.classList.add('idle'),idle=9;
-if(SERVEUR){$('#l-user').hidden=false;$('#l-url').hidden=true;$('#aide').innerHTML='<li>Écris ton pseudo TikTok ci-dessous.</li><li>Dans TikTok, lance un live en mode jeu mobile (partage d’écran).</li><li>Reviens ici et laisse le jeu à l’écran. Touche l’écran pour revoir ce bouton.</li>';
+if(SERVEUR){$('#l-user').hidden=false;$('#l-key').hidden=false;$('#l-key-aide').hidden=false;$('#btn-clear-key').hidden=false;$('#l-url').hidden=true;$('#aide').innerHTML='<li>Écris ton pseudo TikTok ci-dessous, et ta clé Euler Stream si tu en as une.</li><li>Appuie sur Connecter.</li><li>Dans TikTok, lance un live en mode jeu mobile (partage d’écran).</li><li>Reviens ici et laisse le jeu à l’écran. Touche l’écran pour revoir ce bouton.</li>';
  if(!S.user)$('#opts').hidden=false;
  const awake=()=>navigator.wakeLock?.request('screen').catch(()=>{});addEventListener('pointerdown',awake);document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();if(S.user&&(!ws||ws.readyState>1)){clearTimeout(reT);connect()}}});awake();
  setInterval(()=>{if(ws?.readyState==1)ws.send('ping')},240000)}
