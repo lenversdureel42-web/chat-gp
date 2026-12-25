@@ -1,4 +1,4 @@
-// Chat GP — version sécurisée 1 : sert le jeu et lui transmet le chat d'un live TikTok.
+// Chat GP — version sécurisée 8 : sert le jeu et lui transmet le chat d'un live TikTok.
 // Sécurité : les pseudos passent le filtre de Marco côté serveur, avant tout
 // envoi à la page. Un pseudo interdit ne transite jamais jusqu'à l'affichage :
 // la page reçoit seulement un événement « blocked » sans nom.
@@ -220,6 +220,13 @@ const user = u => u && {
   profilePictureUrl: u.profilePictureUrl || url(u.profilePicture) || url(u.avatarThumb) || url(u.avatarMedium)
 };
 const send = (room, event, data) => { const m = JSON.stringify({ event, data }); for (const c of room.clients) if (c.readyState === 1) c.send(m); };
+// Uniquement des nombres bornés, jamais de texte libre.
+const nombre = (...vals) => {
+  for (const v of vals) { const n = Math.floor(Number(v)); if (Number.isFinite(n) && n > 0) return Math.min(n, 1e9); }
+  return undefined;
+};
+// Identifiant de série : un très grand nombre côté TikTok, ramené à un nombre borné.
+const numeroSerie = v => /^\d{1,30}$/.test(String(v ?? '')) && BigInt(v) > 0n ? Number(BigInt(v) % 1000000007n) + 1 : undefined;
 const status = (room, ok, text, code) => { room.last = { ok, text, code }; send(room, 'status', room.last); };
 // Événements spectateurs : filtre pseudos avant envoi à la page.
 function sendViewer(room, event, data) {
@@ -243,28 +250,55 @@ function follow(name, room) {
   if (!room.clients.size || room.stopped) return;
   status(room, false, `Connexion en cours : recherche du live de @${name}…`, 'connecting');
   const key = room.key || process.env.EULER_KEY || '';
-  const live = room.live = new TT.TikTokLiveConnection(name, key ? { apiKey: key } : {});
-  const retry = (text, code) => {
+  const live = room.live = new TT.TikTokLiveConnection(name, {
+    processInitialData: false, // sinon chaque reconnexion rejoue d'anciens messages et d'anciens cadeaux
+    ...(key ? { apiKey: key } : {})
+  });
+  let vu = Date.now(), relie = false;
+  const garde = setInterval(() => { // liaison muette : on la refait au lieu d'attendre pour rien
+    if (room.live !== live) return clearInterval(garde);
+    if (!relie && Date.now() - vu > 60000) retry('TikTok ne répond pas.', 'error');
+    else if (relie && Date.now() - vu > 240000) retry('Plus de nouvelles du live.', 'error');
+  }, 10000);
+  // Délais : 30 s si le live n'est pas détecté, puis de plus en plus longs en cas d'erreur.
+  const retry = (text, code, base = 30) => {
     if (room.live !== live) return;
+    clearInterval(garde);
+    room.fails = (room.fails || 0) + 1;
+    const delai = code === 'notlive' ? (room.fails > 20 ? 60 : 30) : Math.min(300, base * 2 ** Math.min(4, room.fails - 1));
     room.live = null; try { live.disconnect()?.catch?.(() => {}); } catch {}
     if (!room.clients.size || room.stopped) return;
-    status(room, false, text + ' Nouvel essai dans 30 secondes.', code);
-    clearTimeout(room.timer); room.timer = setTimeout(() => follow(name, room), 30000);
+    status(room, false, `${text} Nouvel essai dans ${delai >= 120 ? Math.round(delai / 60) + ' minutes' : delai + ' secondes'}.`, code);
+    clearTimeout(room.timer); room.timer = setTimeout(() => follow(name, room), delai * 1000);
   };
   const { WebcastEvent: E, ControlEvent: C } = TT;
-  live.on(E.CHAT, d => sendViewer(room, 'chat', { user: user(d.user), comment: d.comment || d.content || '' }));
-  live.on(E.LIKE, d => sendViewer(room, 'like', { user: user(d.user), likeCount: d.likeCount || d.count || 1 }));
+  live.on(E.CHAT, d => sendViewer(room, 'chat', { user: user(d.user), comment: String(d.comment || d.content || '').slice(0, 200) }));
+  live.on(E.LIKE, d => sendViewer(room, 'like', { user: user(d.user), likeCount: Math.min(1000, nombre(d.likeCount, d.count) || 1) }));
+  live.on(E.FOLLOW, d => sendViewer(room, 'follow', { user: user(d.user) })); // nouvel abonné
   live.on(E.GIFT, d => {
     const g = d.giftDetails || d.gift || {};
-    sendViewer(room, 'gift', { user: user(d.user || d.fromUser), giftType: g.giftType ?? g.type, repeatEnd: !!d.repeatEnd, giftName: g.giftName || g.name });
+    // diamondCount = valeur d'un cadeau, repeatCount = nombre de répétitions
+    // de la série, totalDiamondCount = total déjà calculé s'il est fourni.
+    const ext = d.extendedGiftInfo || {};
+    sendViewer(room, 'gift', {
+      user: user(d.user || d.fromUser),
+      giftId: nombre(d.giftId, g.id, g.giftId),
+      serie: numeroSerie(d.groupId),
+      giftType: nombre(g.giftType, g.type, d.giftType, g.combo ? 1 : 0),
+      ...(d.repeatEnd == null ? {} : { repeatEnd: !!Number(d.repeatEnd) }),
+      diamondCount: nombre(g.diamondCount, g.diamond_count, d.diamondCount, g.giftValue, d.giftValue, g.value, g.coins, g.coinCount, ext.diamondCount, ext.diamond_count),
+      repeatCount: nombre(d.repeatCount, d.repeat_count, g.repeatCount, d.count),
+      totalDiamondCount: nombre(d.totalDiamondCount, g.totalDiamondCount, d.total_diamond_count)
+    });
   });
+  live.on(C.DECODED_DATA, () => { vu = Date.now(); });
   live.on(E.STREAM_END, () => retry('Le live est terminé.', 'notlive'));
   live.on(C.DISCONNECTED, () => retry('Liaison avec TikTok coupée.', 'error'));
   live.on(C.ERROR, e => console.error(name, scrub(room, e?.info || e?.message || e)));
-  live.connect().then(() => { if (room.live !== live) { try { live.disconnect()?.catch?.(() => {}); } catch {} return; } status(room, true, `Connecté au live de @${name}. Le jeu lit le chat.`, 'connected'); }).catch(e => {
+  live.connect().then(() => { if (room.live !== live) { try { live.disconnect()?.catch?.(() => {}); } catch {} return; } relie = true; vu = Date.now(); room.fails = 0; status(room, true, `Connecté au live de @${name}. Le jeu lit le chat.`, 'connected'); }).catch(e => {
     const m = scrub(room, e?.message || e); console.error(name, m);
     if (/offline|isn't online|not live/i.test(m)) retry(`Live pas encore détecté pour @${name}. Lance ton live TikTok, le jeu réessaie tout seul.`, 'notlive');
-    else if (/rate|429/i.test(m)) retry('Trop d’essais pour l’instant. Vérifie ta clé Euler Stream dans les Réglages.', 'error');
+    else if (/rate|429/i.test(m)) retry('Trop d’essais pour l’instant. Vérifie ta clé Euler Stream dans les Réglages.', 'error', 60);
     else retry('TikTok n’a pas répondu. Vérifie le pseudo et ta clé Euler Stream.', 'error');
   });
 }
@@ -283,9 +317,10 @@ wss.on('connection', ws => {
     }
   };
   ws.on('error', () => {});
+  ws.vivant = true; ws.on('pong', () => { ws.vivant = true; });
   ws.on('message', raw => {
-    const text = String(raw);
-    if (text === 'ping') return;
+    const text = String(raw); ws.vivant = true;
+    if (text === 'ping') { try { ws.send('{"event":"pong"}'); } catch {} return; }
     let m; try { m = JSON.parse(text); } catch { return; }
     if (m.action === 'disconnect') { detach(true); say('Déconnecté. Appuie sur Connecter pour relier le chat.', 'disconnected'); return; }
     if (m.action !== 'connect') return;
@@ -296,7 +331,7 @@ wss.on('connection', ws => {
     if (!room) {
       room = rooms.get(name); roomName = name;
       if (!room) {
-        if (rooms.size >= MAX) { room = null; roomName = ''; return say('Le serveur suit déjà trop de lives.', 'error'); }
+        if (rooms.size >= MAX) { room = null; roomName = ''; say('Le serveur suit déjà trop de lives.', 'error'); return ws.close(1013); }
         rooms.set(name, room = { clients: new Set, key: '', stopped: false });
       }
     }
@@ -310,5 +345,7 @@ wss.on('connection', ws => {
   });
   ws.on('close', () => detach(false));
 });
+// Téléphone coupé sans prévenir : on libère sa place après deux contrôles sans réponse.
+setInterval(() => { for (const c of wss.clients) { if (!c.vivant) { c.terminate(); continue; } c.vivant = false; try { c.ping(); } catch {} } }, 45000);
 process.on('unhandledRejection', e => console.error('erreur', e?.message || e));
 server.listen(PORT, () => console.log('Chat GP prêt sur le port ' + PORT));
