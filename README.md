@@ -1,6 +1,17 @@
-# Chat GP sur iPhone — version sécurisée 9
+# Chat GP sur iPhone — version sécurisée 10
 
 Une course que le chat de ton live TikTok pilote : le **1er commentaire** choisit le véhicule (**MOTO**, **VOITURE** ou **QUAD**) et rejoint la grille, **TURBO** ou **BOOST** pour accélérer, **BOX** pour les pneus. Tapotez les cœurs ensemble, votez le prochain circuit, et attention à l'événement surprise !
+
+## Ce qui a changé dans la version 10
+
+Passe finale de finition après le test de la version 9 sur iPhone. **Le son n'a pas été touché** (validé par Mehdi). Aucune mécanique et aucune sécurité modifiées.
+
+- **Panneau cadeaux beaucoup plus petit** : la consigne **« Écris BOOST pour foncer »** et les cadeaux tiennent maintenant dans un seul petit bloc collé au bord droit, sous la mini-carte : **🌹 5 s · 🎁 10 s · 👑 30 s** et en dessous **cadeaux : 1 · 50+ · 500+ pièces**. Avant, les deux panneaux faisaient environ 169 × 152 px sur l'écran de l'iPhone ; maintenant environ 154 × 78 px, fond plus transparent. La piste et les véhicules sont dégagés. Les paliers complets restent écrits dans les règles de la grille et dans les Réglages.
+- **Boutons plus réactifs** : réponse immédiate au toucher, plus de zoom quand on tape deux fois vite, petit retour visuel quand on appuie, zones tactiles plus grandes (Réglages, boutons d'essai, curseurs, cases à cocher). Un même bouton important (Lancer la course, Connecter…) ne peut plus se déclencher deux fois sur un double-toucher.
+- **Boutons d'essai MOTO / TURBO / BOX** : visibles seulement sur la grille hors live, pour tester. Ils disparaissent dès les feux de départ, pendant la course et dès que le vrai live est relié. Le bouton **Réglages** s'estompe tout seul après quelques secondes sans toucher l'écran, dans tous les modes ; un toucher n'importe où le fait revenir.
+- **Fil d'événements allégé** : 2 messages maximum, plus petits et plus transparents, ils disparaissent plus vite et ne recouvrent plus les véhicules.
+- **Étiquettes pseudo** : dans un peloton serré, seules les plus importantes s'affichent (7 maximum, leader et pilotes du chat d'abord), bornées à l'écran, pour éviter les chevauchements.
+- **Petits correctifs** : le trop-plein de cœurs n'est plus perdu quand l'objectif est dépassé ; les boutons de test **TURBO** et **BOX** démarrent la course tout seuls pour montrer leur effet ; classement et haut d'écran resserrés ; pseudos longs tronqués proprement sur la grille.
 
 ## Ce qui a changé dans la version 9
 
@@ -47,7 +58,7 @@ Version fusionnée : le meilleur de la version 5 et des versions 6 et 7, audité
 - **Sécurité des pseudos** : le même système que Marco, côté serveur ET côté page. Un pseudo qui contient une insulte, de la haine, de l'extrémisme ou un autre sujet interdit — même collé, séparé par des points, en chiffres-lettres ou en orthographe phonétique — ne rejoint pas la grille et n'est jamais affiché. Le jeu montre seulement : « Un pilote au pseudo interdit a été recalé. » Les messages du chat restent non affichés et non lus à voix haute : seuls MOTO, TURBO et BOX comptent.
 - **Réglages → Connexion TikTok** : champ pseudo TikTok, champ clé API Euler Stream (masqué), boutons **Connecter** / **Déconnecter** / **Effacer la clé enregistrée**, et l'état de connexion en gros : non connecté, connexion en cours, connecté au live, live pas encore détecté, ou erreur expliquée simplement.
 - **Réglages → Tests (hors live)** : boutons Pilote normal, Pseudo interdit, TURBO, BOX, Cadeau 1 pièce (5 s), Cadeau moyen (10 s), Gros cadeau (30 s), Série de 60 roses (10 s), Cadeau sans valeur (5 s), Nouvel abonné (boost 5 s), Likes, Plusieurs pilotes, Réinitialiser la manche, Circuit suivant, Cœurs, Événement surprise, Vote circuit, Tester le son, Tester une annonce, Véhicules (3 choix), Départ manuel (4 pilotes). Ils passent par le même chemin que le vrai chat, filtre compris.
-- Repère **« Chat GP — version sécurisée 9 »** en haut des Réglages, pour vérifier ce qui tourne après la mise en ligne.
+- Repère **« Chat GP — version sécurisée 10 »** en haut des Réglages, pour vérifier ce qui tourne après la mise en ligne.
 
 ## Règles du jeu
 
@@ -118,7 +129,7 @@ Deux endroits possibles, au choix :
 À faire avant tout live, dans l'ordre. Si ton live est déjà relié, appuie d'abord sur **Déconnecter** : les tests sont bloqués pendant un vrai live. Résultat attendu à chaque étape :
 
 1. Ouvre ton adresse Render dans Safari → le jeu s'affiche, grille « Prochaine course ».
-2. Bouton **Réglages** → en haut, tu lis **« Chat GP — version sécurisée 9 »**. Sinon, c'est encore l'ancienne version : attends le redéploiement Render et recharge.
+2. Bouton **Réglages** → en haut, tu lis **« Chat GP — version sécurisée 10 »**. Sinon, c'est encore l'ancienne version : attends le redéploiement Render et recharge.
 3. Écris ton pseudo TikTok (sans le @), colle ta clé Euler si tu en as une, appuie sur **Connecter** → l'état passe à « Connexion en cours », puis « Live pas encore détecté » tant que tu n'es pas en live. C'est normal hors live.
 4. Descends jusqu'à **Tests (hors live)** et appuie sur **Pilote normal (MOTO)** → « ✅ Pilote normal : il a rejoint la grille. »
 5. Appuie sur **Pseudo interdit (test)** → « 🛡️ Pseudo interdit : recalé, pseudo non affiché. » et, en fermant les Réglages, la bande rouge « Un pilote au pseudo interdit a été recalé. » Aucun pseudo interdit visible nulle part.

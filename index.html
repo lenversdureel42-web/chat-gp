@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Chat GP</title>
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><meta name="apple-mobile-web-app-title" content="Chat GP">
 <meta name="claude:search" content="Course de motos vue de dessus pour live TikTok : les spectateurs rejoignent la grille et pilotent leur moto en écrivant MOTO, TURBO ou BOX dans le chat. Format vertical 9:16, classement, mini-carte, podium, huit circuits, cœurs collectifs, énergie, événements surprises, vote du circuit, mode démo avec faux chat.">
@@ -62,8 +62,7 @@ button,input,select{font:inherit}
  <div id="board"></div>
  <div id="lap" class="panel"><strong></strong><small></small></div>
  <div id="mini" class="panel"><canvas></canvas></div>
- <div id="tip"><p>Écris <b>BOOST</b></p><span>pour accélérer</span></div>
- <div id="gifts" class="panel" hidden><b>🎁 Cadeaux = boost</b>🌹 1 pièce → boost 5 s<br>🎁 50+ pièces → boost 10 s<br>👑 500+ pièces → boost 30 s</div>
+ <div id="tip"><p>Écris <b>BOOST</b> pour foncer</p><div id="gifts" hidden>🌹 5 s · 🎁 10 s · 👑 30 s<small>cadeaux : 1 · 50+ · 500+ pièces</small></div></div>
  <div id="feed"></div>
  <div id="hearts" class="panel"><span id="heartsT">❤️ Objectif cœurs 0/200</span><div class="bar"><i id="heartsBar"></i></div></div>
 </div>
@@ -125,7 +124,7 @@ button,input,select{font:inherit}
 <div id="try"><button data-c="moto">MOTO</button><button data-c="turbo">TURBO</button><button data-c="box">BOX</button></div>
 <button id="gear">Réglages</button>
 <section id="opts" hidden>
- <h2>Réglages</h2><p id="version">Chat GP — version sécurisée 9</p><div class="row" style="margin:0"><button id="close">Retour au jeu</button><button id="btn-launch">▶ Lancer la course</button><button id="skip">Passer à l’étape suivante</button></div>
+ <h2>Réglages</h2><p id="version">Chat GP — version sécurisée 10</p><div class="row" style="margin:0"><button id="close">Retour au jeu</button><button id="btn-launch">▶ Lancer la course</button><button id="skip">Passer à l’étape suivante</button></div>
  <h3>Connexion TikTok</h3><p id="stat" role="status">Non connecté.</p>
  <ol id="aide"><li>Sur ton ordinateur, ouvre l’application TikFinity et connecte ton compte TikTok.</li><li>Ouvre ce fichier dans Chrome : le jeu se relie tout seul au chat.</li><li>Dans TikTok LIVE Studio ou OBS, capture la fenêtre du jeu.</li></ol>
  <label id="l-user" hidden>Ton pseudo TikTok<input id="o-user" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="sans le @"></label>
@@ -275,6 +274,43 @@ body{background:#040a16;color:#f2f9ff}
 #board s{text-decoration:none;font-weight:900;text-align:center;border-radius:.9cqw;border:1px solid currentColor;line-height:1.25}
 #board s.moto{color:#67e8f9}#board s.voiture{color:#ffb066}#board s.quad{color:#6ee7b7}
 #board u,#board v{left:10.6cqw}
+</style>
+
+<style>
+/* Version 10 : panneau cadeaux compact, boutons réactifs, piste dégagée */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#stage{touch-action:none}
+button,input,select{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{user-select:none;-webkit-user-select:none;transition:transform .05s ease,filter .05s ease}
+button:active{transform:scale(.95);filter:brightness(1.3)}
+#launch:active,#plus30:active{transform:scale(.96)}
+#opts{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+#opts button{min-height:48px}
+#opts .tests button{min-height:56px}
+#opts label{min-height:56px}
+#opts input[type=checkbox]{width:30px;height:30px}
+#opts input[type=range]{height:48px}
+#gear,#try button{height:48px}
+#gear{bottom:calc(14px + env(safe-area-inset-bottom))}
+#try{bottom:calc(14px + env(safe-area-inset-bottom))}
+#launch,#plus30{min-height:11.5cqw}
+/* consigne BOOST + cadeaux : un bloc compact collé à droite, sous la mini-carte */
+#tip{right:1.2cqw;top:27cqw;width:35cqw;padding:.8cqw 1.1cqw .9cqw;font-size:3.2cqw;line-height:1.25;background:linear-gradient(160deg,rgba(13,30,52,.72),rgba(5,13,26,.60))}
+#tip p{margin:0;font-size:2.95cqw}#tip b{font-size:3.6cqw;padding:.15cqw 1.7cqw .3cqw}
+#gifts{position:static;width:auto;margin-top:.55cqw;padding-top:.55cqw;border-top:1px solid rgba(103,232,249,.35);font-size:3.15cqw;line-height:1.3;white-space:nowrap;color:#eaf6ff}
+#gifts small{display:block;font-size:2.7cqw;color:#9fd8ea;font-weight:600}
+/* fil d'événements : plus petit, translucide, ne recouvre plus le peloton */
+#feed{right:1.2cqw;top:58cqw;width:36cqw;gap:.6cqw}
+#feed p{font-size:3.05cqw;padding:.45cqw 1.4cqw .6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:linear-gradient(160deg,rgba(13,30,52,.58),rgba(5,13,26,.48))}
+/* classement et haut d'écran resserrés */
+#board div{height:5.25cqw}
+#lap{padding:1.1cqw 1cqw 1.4cqw}
+#lap strong{font-size:6.4cqw}
+#hearts{top:15.6cqw;padding:.8cqw 1.4cqw 1cqw}
+#mini{width:19.5cqw;height:19.5cqw}
+/* pseudos longs sur la grille : tronqués proprement, jamais de débordement */
+#names span{max-width:44cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#event{top:21%}
 </style>
 </div><script>
 {
@@ -609,7 +645,7 @@ const EVENTS={pluie:{nom:'🌧️ Pluie !',txt:'Piste glissante : attention aux 
  vent:{nom:'💨 Vent fort !',txt:'Les motos sont poussées sur le côté',dur:8},
  safety:{nom:'🚨 Moto de sécurité !',txt:'Le peloton se regroupe, puis relance',dur:8}};
 function heartsHud(){$('#heartsT').textContent='❤️ Objectif cœurs '+Math.min(hearts,heartsGoal)+'/'+heartsGoal;$('#heartsBar').style.width=clamp(hearts/heartsGoal*100,0,100)+'%'}
-function addHearts(n){hearts+=Math.max(0,n|0);if(hearts>=heartsGoal){hearts=0;heartsLvl++;heartsGoal=Math.round(S.hearts*Math.min(5,1+heartsLvl*.5));pluieCoeurs()}heartsHud()}
+function addHearts(n){hearts+=Math.max(0,n|0);while(hearts>=heartsGoal){hearts-=heartsGoal;heartsLvl++;heartsGoal=Math.round(S.hearts*Math.min(5,1+heartsLvl*.5));pluieCoeurs()}heartsHud()}
 let pluieAttente=false;
 function pluieCoeurs(){big('❤️ Pluie de cœurs !',2.4);if(phase!='race'){pluieAttente=true;beep(990,.35);announce('Pluie de cœurs ! Turbo pour tous au prochain départ !',3);return}
  feed('❤️ Pluie de cœurs : turbo pour les pilotes spectateurs !');beep(990,.35);announce('Pluie de cœurs ! Turbo pour tous les pilotes spectateurs !',3);
@@ -625,7 +661,7 @@ function renderVote(){const box=$('#vote'),on=S.vote&&S.track=='auto'&&phase=='l
  box.querySelector('.opts').replaceChildren(...voteCands.map((ti,i)=>{const d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');
   b.textContent=i+1;s.textContent=c[i]+(c[i]>1?' votes':' vote');d.append(b,TRACKS[ti].name.replace(/^Circuit (des |du |de la )?/,''),s);return d}))}
 function castVote(p,choix){if(phase!='lobby'||!S.vote||S.track!='auto'||choix<0||choix>2)return false;votes.set(p.id,choix);pendingTrack=voteWinner().idx;renderVote();return true}
-function setPhase(p,keepTrack){phase=p;phT=0;
+function setPhase(p,keepTrack){phase=p;phT=0;try{majTry()}catch{}
  $('#lobby').hidden=p!='lobby';$('#lights').hidden=p!='lights';$('#tip').hidden=p!='race';$('#gifts').hidden=p!='race'||!S.gift;$('#feed').hidden=/lobby|podium/.test(p);$('#podium').hidden=p!='podium';$('#board').style.visibility=/lobby|podium/.test(p)?'hidden':'';$('#big').hidden=true;
  if(p=='lobby'){cleanPeople();for(const pp of people.values()){pp.veh=null;pp.prov=pp.next||null;pp.next=null}const n=TRACKS.length;if(!keepTrack)trackI=S.track=='auto'?(pendingTrack!=null?pendingTrack:(trackI+1)%n):+S.track;pendingTrack=null;build(TRACKS[trackI]);laps=S.laps;bikes=[];finished=[];parts=[];evt=null;$('#event').hidden=true;for(let i=0;i<S.bikes;i++)bikes.push(mk(null,i));cam.x=0;cam.y=700;focus=null;seat();prepareVote();heartsHud()}
  if(p=='lights'){seat();[...$('#lights').children].forEach(e=>e.className='');announce('À vos marques… prêts…',3,true)}
@@ -1014,14 +1050,14 @@ function render(){
  if(evt&&evt.type=='pluie'){g.setTransform(K,0,0,K,0,0);g.fillStyle='rgba(14,60,100,.22)';g.fillRect(0,0,720,vh);g.strokeStyle='rgba(165,243,252,.6)';g.lineWidth=2;g.beginPath();for(let i=0;i<90;i++){const x=(i*97+now*260)%760-20,y=(i*173+now*980)%(vh+80)-40;g.moveTo(x,y);g.lineTo(x-9,y+34)}g.stroke();g.setTransform(K,0,0,K,-x0*K,-y0*K)}
  if(evt&&evt.type=='vent'){g.setTransform(K,0,0,K,0,0);g.strokeStyle='rgba(165,243,252,.55)';g.lineWidth=3;g.beginPath();for(let i=0;i<26;i++){const y=(i*149+now*60)%vh,x=((i*211+now*520*evt.dir)%900+900)%900-90;g.moveTo(x,y);g.lineTo(x+70*evt.dir,y)}g.stroke();g.setTransform(K,0,0,K,-x0*K,-y0*K)}
  if(evt&&evt.type=='safety'){g.setTransform(K,0,0,K,0,0);for(let i=0;i<12;i++){g.fillStyle=i%2?'#f59e0b':'#0a1c30';g.fillRect(i*60,0,60,16);g.fillStyle=i%2?'#0a1c30':'#f59e0b';g.fillRect(i*60,vh-16,60,16)}g.setTransform(K,0,0,K,-x0*K,-y0*K)}
- tags.sort((a,b)=>b[3]-a[3]||b[1]-a[1]);const put=[];if(phase!='lobby')for(const t of tags){const y=t[1];let hit=put.length>8;for(let n=0;n<3&&!hit;n++){const q=put.find(q=>Math.abs(q[0]-t[0])<165&&Math.abs(q[1]-t[1])<36);if(!q)break;t[1]=q[1]-37;if(y-t[1]>60||n==2)hit=true}if(!hit){put.push(t);pill(...t)}}
+ tags.sort((a,b)=>b[3]-a[3]||b[1]-a[1]);const put=[];if(phase!='lobby')for(const t of tags){if(put.length>=7)break;if(tags.length>7&&t[3]<1)continue;t[0]=clamp(t[0],x0+86,x0+634);const y=t[1];let hit=false;for(let n=0;n<3&&!hit;n++){const q=put.find(q=>Math.abs(q[0]-t[0])<165&&Math.abs(q[1]-t[1])<36);if(!q)break;t[1]=q[1]-37;if(y-t[1]>74||n==2)hit=true}if(!hit){put.push(t);pill(...t)}}
 }
 let first=true;
 
 /* ---------- affichage ---------- */
 let bigT=0;
 const big=(t,s)=>{const e=$('#big');e.textContent=t;e.style.fontSize=t.length>6?'19cqw':'';e.hidden=false;bigT=s};
-function feed(t){const e=document.createElement('p');e.className='panel';e.textContent=t.replace(/ (s|!|:)(?= |$)/g,'\u00a0$1');const f=$('#feed');f.prepend(e);while(f.children.length>3)f.lastChild.remove();setTimeout(()=>e.remove(),4500)}
+function feed(t){const e=document.createElement('p');e.className='panel';e.textContent=t.replace(/ (s|!|:)(?= |$)/g,'\u00a0$1');const f=$('#feed');f.prepend(e);while(f.children.length>2)f.lastChild.remove();setTimeout(()=>e.remove(),3800)}
 function hud(){
  const lead=order.find(b=>!b.done)||order[0],h=bikes.filter(b=>!b.bot).length;
  $('#lap strong').textContent=phase=='lobby'?`${laps} tours`:finished.length?'Arrivée':`Tour ${clamp(Math.floor((lead?.s||0)/T.L)+1,1,laps)} / ${laps}`;
@@ -1169,6 +1205,7 @@ function speakNext(){
 
 /* ---------- connexion au chat (TikFinity, événements locaux) ---------- */
 let ws,linked=false,reT=0,manualOff=false,reDelay=4000,dejaRelie=false,wsVu=0;
+const majTry=()=>{$('#try').hidden=phase!='lobby'||linked||dejaRelie};
 // Faux pilotes : jamais dès qu'un vrai compte est configuré ou relié, même pendant une coupure.
 const demoOk=()=>S.demo&&!linked&&!dejaRelie&&!(SERVEUR&&S.user&&!manualOff);
 function purgeDemo(tests){const faux=p=>p&&(p.demo||(tests&&p.test));let n=0;for(const[id,p]of[...joined])if(faux(p)){joined.delete(id);n++}
@@ -1177,7 +1214,7 @@ function purgeDemo(tests){const faux=p=>p&&(p.demo||(tests&&p.test));let n=0;for
  for(const[c,x]of[...series])if(!people.has(x.id))series.delete(c);
  if(n){hearts=0;heartsLvl=0;heartsGoal=S.hearts;pluieAttente=false;pendingTrack=votes.size?voteWinner().idx:null;heartsHud();renderVote()}
  if(n&&phase=='lobby')seat()}
-function setLinked(v){if(v&&!linked){purgeDemo(true);for(const a of abFile)if(a.test)abonnes.delete(a.id);abFile=abFile.filter(a=>!a.test)}linked=v;if(v){dejaRelie=true;reDelay=4000}}
+function setLinked(v){if(v&&!linked){purgeDemo(true);for(const a of abFile)if(a.test)abonnes.delete(a.id);abFile=abFile.filter(a=>!a.test)}linked=v;if(v){dejaRelie=true;reDelay=4000}majTry()}
 function status(t,code){const e=$('#stat');e.textContent=t;e.className=code=='connected'?'ok':code=='error'?'err':code=='disconnected'?'':'wait'}
 function connect(){
  if(ws&&ws.readyState<2)return;
@@ -1229,8 +1266,8 @@ document.querySelector('.tests').onclick=e=>{
  const t=e.target.dataset.test;if(!t)return;const ID='pilote_normal';if(linked&&t!='son'&&t!='annonce'){testResult(BLOQUE);return}
  if(t=='normal'){testChat(ID,'moto');testResult(joined.has(ID)?'✅ Pilote normal : il a rejoint la grille.':'Pilote normal : grille pleine ou manche en cours, réessaie après réinitialisation.')}
  else if(t=='interdit'){const bad='pilote_'+'con'+'nard'+'_test';testChat(bad,'moto');testResult(!people.has(bad)&&!joined.has(bad)?'🛡️ Pseudo interdit : recalé, pseudo non affiché.':'⚠️ Le pseudo interdit est passé : ne lance pas de live, préviens Plume.')}
- else if(t=='turbo'){testChat(ID,'moto');testChat(ID,'turbo');const b=bikes.find(b=>b.p?.id==ID);testResult(b&&b.turbo>0?'✅ TURBO : le pilote normal accélère.':'TURBO envoyé. Il agit pendant la course : passe à l’étape suivante pour démarrer.')}
- else if(t=='box'){testChat(ID,'moto');const b=bikes.find(b=>b.p?.id==ID);if(b&&phase=='race')b.ty=Math.min(b.ty,40);testChat(ID,'box');testResult(b&&(b.wantBox||b.pit)?'✅ BOX : le pilote normal rentre au stand.':'BOX envoyé. Il agit pendant la course, pneus usés : passe à l’étape suivante pour démarrer.')}
+ else if(t=='turbo'){testChat(ID,'moto');if(phase!='race')setPhase('race');const bt=bikes.find(b=>b.p?.id==ID);if(bt){bt.en=100;bt.cool=0;bt.hot=0}testChat(ID,'turbo');const b=bikes.find(b=>b.p?.id==ID);testResult(b&&b.turbo>0?'✅ TURBO : le pilote normal accélère.':'TURBO envoyé. Il agit pendant la course : passe à l’étape suivante pour démarrer.')}
+ else if(t=='box'){testChat(ID,'moto');if(phase!='race')setPhase('race');const b=bikes.find(b=>b.p?.id==ID);if(b){b.ty=Math.min(b.ty,40);b.wantBox=false;b.pit=0}testChat(ID,'box');testResult(b&&(b.wantBox||b.pit)?'✅ BOX : le pilote normal rentre au stand.':'BOX envoyé. Il agit pendant la course, pneus usés : passe à l’étape suivante pour démarrer.')}
  else if(t=='cadeau'||t=='cadeau-moyen'||t=='cadeau-gros'){const val=t=='cadeau'?1:t=='cadeau-moyen'?100:1000,dur=val>=500?30:val>=50?10:5;essai({event:'gift',data:{user:{uniqueId:ID},giftType:2,repeatEnd:true,diamondCount:val,repeatCount:1}});const b=bikes.find(b=>b.p?.id==ID),p=people.get(ID);testResult(b&&b.sup>=dur?'✅ Cadeau '+val+' pièce(s) : boost '+dur+' s pour le pilote normal.':p&&p.giftBoost>=dur?'✅ Cadeau '+val+' pièce(s) : boost '+dur+' s en attente, il s’appliquera au départ.':'Cadeau reçu. Active « Les cadeaux donnent un boost » dans les Réglages pour l’effet.')}
  else if(t=='cadeau-serie'||t=='cadeau-vide'){const b0=bikes.find(b=>b.p?.id==ID),av=(b0?Math.max(0,b0.sup):0)+(people.get(ID)?.giftBoost||0),serie=t=='cadeau-serie',u={uniqueId:ID};
   if(serie){const s=now*1000|0||1;for(const n of[1,20,40,60])essai({event:'gift',data:{user:u,giftType:1,giftId:1,serie:s,repeatEnd:false,diamondCount:1,repeatCount:n}});essai({event:'gift',data:{user:u,giftType:1,giftId:1,serie:s,repeatEnd:true,diamondCount:1,repeatCount:60}})}
@@ -1250,22 +1287,24 @@ document.querySelector('.tests').onclick=e=>{
  else if(t=='depart'){joined.clear();setPhase('lobby',true);['pilote_un','pilote_deux','pilote_trois','pilote_quatre'].forEach((n,i)=>testChat(n,['moto','voiture','quad','voiture'][i]));const ok=launch();testResult(ok&&phase=='lights'?'✅ Départ manuel : course lancée avec 4 pilotes, grille incomplète. Ferme les Réglages pour voir les feux.':'⚠️ Départ manuel impossible, phase : '+phase)}
  else if(t=='vote'){if(S.track!='auto'||!S.vote){testResult('Vote inactif : mets Circuit sur « Chacun son tour » et active le vote dans les Réglages.')}else{if(phase!='lobby')setPhase('lobby',true);['votant_un','votant_deux','votant_trois'].forEach(n=>testChat(n,'2'));testChat('votant_quatre','1');const w=voteWinner();testResult('✅ Vote circuit : '+TRACKS[w.idx].name+' gagne ('+w.counts.join(' / ')+'), ce sera le prochain circuit. Ferme les Réglages pour voir la grille.')}}
 };
-$('#try').hidden=LOCAL;
+majTry();
 $('#try').onclick=e=>{const c=e.target.dataset.c;if(c){chat('test:toi','toi',c);const b=bikes.find(b=>b.p?.id=='test:toi');if(b&&phase=='race'&&b!=focus){focus=b;focusT=9;cam.fx=cam.x;cam.fy=cam.y;cam.g=0}else if(b)focusT=9}};
 let idle=0,voixPrete=false;const wake=()=>{idle=0;document.body.classList.remove('idle')};for(const e of['pointerdown','keydown'])addEventListener(e,()=>{wake();audio();if(!voixPrete&&S.voice)try{voixPrete=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch{}}); // iPhone n'autorise la voix qu'après un premier essai dans un toucher
 addEventListener('pointermove',wake);
-if(LOCAL)document.body.classList.add('idle'),idle=9;
+idle=0;
 if(SERVEUR){$('#l-user').hidden=false;$('#l-key').hidden=false;$('#l-key-aide').hidden=false;$('#btn-clear-key').hidden=false;$('#l-url').hidden=true;$('#aide').innerHTML='<li>Écris ton pseudo TikTok ci-dessous, et ta clé Euler Stream si tu en as une.</li><li>Appuie sur Connecter.</li><li>Dans TikTok, lance un live en mode jeu mobile (partage d’écran).</li><li>Reviens ici et laisse le jeu à l’écran. Touche l’écran pour revoir ce bouton.</li>';
  if(!S.user)$('#opts').hidden=false;
  let verrou=null;const awake=()=>{if(!verrou||verrou.released)navigator.wakeLock?.request('screen').then(v=>verrou=v).catch(()=>{})};addEventListener('pointerdown',awake);document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();ac?.resume?.().catch?.(()=>{});if(S.user&&!manualOff){if(!ws||ws.readyState>1){clearTimeout(reT);connect()}else if(ws.readyState==1){const t0=Date.now(),w=ws;w.send('ping');setTimeout(()=>{if(ws==w&&wsVu<t0)reconnect()},6000)}}}});awake();
  // Le serveur répond à chaque ping : plus de nouvelles depuis 70 s = liaison morte, on la refait.
  setInterval(()=>{if(document.hidden||manualOff||!ws)return;if(ws.readyState<2&&Date.now()-wsVu>70000)reconnect();else if(ws.readyState==1)ws.send('ping')},20000)}
 addEventListener('keydown',e=>{if(e.key=='Escape')opts(false)});
+// Anti double-toucher : un même bouton critique ne se déclenche pas deux fois en 350 ms.
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!['launch','btn-launch','skip','btn-connect','btn-disconnect','gear','close'].includes(b.id))return;const t=Date.now();if(t-(+b.dataset.t||0)<350){e.stopImmediatePropagation();e.preventDefault()}else b.dataset.t=t},true);
 
 /* ---------- boucle ---------- */
 let last=0,ht=0;
 function tick(dt){for(let r=dt;r>0;r-=1/60)step(Math.min(r,1/60));demo(dt);followTick(dt);camera(dt);if(bigT>0&&(bigT-=dt)<=0)$('#big').hidden=true;
- if(LOCAL&&(idle+=dt)>4)document.body.classList.add('idle');
+ if((idle+=dt)>4&&$('#opts').hidden)document.body.classList.add('idle');
  if((ht-=dt)<=0){ht=.25;hud();mini()}audioUpdate(dt)}
 let rates=0;
 function loop(t){if(!window.__stop)requestAnimationFrame(loop);const dt=Math.min(.1,(t-last)/1000||0);last=t;
