@@ -47,9 +47,13 @@ h1,h2,h3,p{margin:0}
 #paysC .ic-robot{margin-left:.5em}
 #lap{margin-left:auto;display:flex;align-items:center;padding:0 2.6cqw 0 5cqw;background:linear-gradient(180deg,#ffe15c,#ffc400);color:#0b0e16;clip-path:polygon(3cqw 0,100% 0,100% 100%,0 100%);font:italic 900 6cqw/1 var(--f);font-variant-numeric:tabular-nums;white-space:nowrap}
 /* ---------- consigne jaune ---------- */
-#consigne{position:absolute;left:50%;top:calc(var(--top) + 9.9cqw);transform:translateX(-50%);z-index:3;display:flex;align-items:center;justify-content:center;gap:1.5cqw;height:7.8cqw;padding:0 4.4cqw;background:linear-gradient(180deg,#ffe564,#ffd21a 45%,#ffc200);color:#0b0e16;clip-path:polygon(2.4cqw 0,100% 0,calc(100% - 2.4cqw) 100%,0 100%);font-size:5.2cqw;font-weight:700;line-height:1;white-space:nowrap}
-#consigne b{background:#0b0e16;color:#ffdb3d;font:italic 900 5.5cqw/1 var(--f);letter-spacing:.02em;padding:.45cqw 1.8cqw .65cqw;clip-path:polygon(1.1cqw 0,100% 0,calc(100% - 1.1cqw) 100%,0 100%)}
-[data-phase=lobby] #consigne{height:9.4cqw;font-size:6cqw}[data-phase=lobby] #consigne b{font-size:6.6cqw}
+#consigne{--k:1;position:absolute;left:4cqw;right:4cqw;top:calc(var(--top) + 9.9cqw);z-index:3;display:grid;place-items:center;height:7.8cqw;background:linear-gradient(180deg,#ffe564,#ffd21a 45%,#ffc200);color:#0b0e16;clip-path:polygon(2.4cqw 0,100% 0,calc(100% - 2.4cqw) 100%,0 100%);font-size:calc(5.3cqw*var(--k));font-weight:700;line-height:1;white-space:nowrap;overflow:hidden}
+#consigneT{display:flex;align-items:center;justify-content:center;gap:.27em;transition:opacity .13s ease-out,transform .13s ease-out}
+#consigneT.passe{opacity:0;transform:translateY(-1.8cqw)}
+#consigne b{background:#0b0e16;color:#ffdb3d;font:italic 900 1.08em/1 var(--f);letter-spacing:.02em;padding:.08em .34em .12em;clip-path:polygon(.2em 0,100% 0,calc(100% - .2em) 100%,0 100%)}
+#consigne em{font:italic 900 1.2em/1 var(--f);letter-spacing:.01em}
+#consigne .ic{width:1.2em;height:1.2em;margin:0;color:#0b0e16}#consigne .ic-coeur{color:#e0103f}
+[data-phase=lobby] #consigne{height:9.4cqw;font-size:calc(6cqw*var(--k))}
 /* ---------- cœurs et cadeaux : une seule ligne ---------- */
 #infos{position:absolute;left:2cqw;right:2cqw;top:calc(var(--top) + 18.4cqw);height:5.2cqw;align-items:center;gap:1.6cqw;padding:0 1.8cqw;background:linear-gradient(90deg,rgba(8,12,23,.8),rgba(8,12,23,.5));border:1px solid rgba(168,194,246,.16);border-radius:var(--ray);font-size:3.7cqw;font-weight:700;line-height:1;white-space:nowrap}
 [data-phase=lobby] #infos{top:calc(var(--top) + 20cqw)}
@@ -66,6 +70,8 @@ h1,h2,h3,p{margin:0}
 @keyframes envol{from{opacity:1;transform:translateY(3cqw)}to{opacity:0;transform:translateY(-6cqw) scale(1.25)}}
 /* conseil discret : sans boîte, juste du texte */
 #ligne2{position:absolute;left:2cqw;right:2cqw;top:calc(var(--top) + 24.4cqw);height:4.8cqw;text-align:center;font-size:3.9cqw;font-weight:700;line-height:4.6cqw;white-space:nowrap;text-shadow:0 0 1cqw #000,0 .2cqw .7cqw #000}
+#ligne2.palette{display:flex;justify-content:center;align-items:center;gap:1cqw;text-shadow:none;animation:glisse .2s}
+#ligne2.palette span{padding:.55cqw 1.3cqw .65cqw;font:italic 900 3.6cqw/1 var(--f);color:#fff;background:rgba(8,12,23,.86);border-bottom:.7cqw solid var(--c);border-radius:.6cqw}
 #ligne2.perso{width:max-content;max-width:92cqw;left:50%;right:auto;transform:translateX(-50%);padding:0 2.4cqw;background:linear-gradient(180deg,#f0333c,#b80f18);border-radius:var(--ray);text-shadow:none;overflow:hidden;text-overflow:ellipsis;animation:glisse .2s}
 @keyframes glisse{from{opacity:0}}
 /* ---------- classement ---------- */
@@ -194,7 +200,7 @@ h1,h2,h3,p{margin:0}
 #champ,#inscrit{position:absolute;left:2cqw;right:2cqw;font-weight:700}
 #champ{top:calc(var(--top) + 134cqw);display:grid;gap:.4cqw;justify-items:center;font-size:3.8cqw;line-height:1.2;color:#e3eaf6}#champ .ic{color:var(--j)}
 #inscrit{top:calc(var(--top) + 80cqw);z-index:3;font-size:4.2cqw;line-height:1.1;background:linear-gradient(180deg,#1fae63,#0b6b39);border:1px solid rgba(180,255,214,.45);border-radius:var(--ray);padding:1.1cqw;box-shadow:var(--ombre);animation:glisse .2s}
-[data-phase=podium] #consigne{top:calc(var(--top) + 10cqw);font-size:4.8cqw}[data-phase=podium] #consigne b{font-size:5.2cqw}
+[data-phase=podium] #consigne{top:calc(var(--top) + 10cqw)}
 
 /* ---------- boutons discrets ---------- */
 #gear{position:absolute;right:2cqw;bottom:calc(14px + env(safe-area-inset-bottom));transition:opacity .3s;z-index:9}
@@ -211,6 +217,7 @@ h1,h2,h3,p{margin:0}
 #opts h3 .ic{width:32px;height:32px;margin:0;padding:6px;border-radius:9px;background:linear-gradient(180deg,#ffe15c,#ffc400);color:#0b0e16}
 #opts p,#opts ol{margin:8px 0;color:#c3cee2}#opts p b{color:#fff;font-weight:700}#opts ol{padding-left:22px}#opts p:empty{display:none}
 #opts label{display:grid;grid-template-columns:1fr 158px;align-items:center;gap:12px;min-height:56px;border-top:1px solid rgba(168,194,246,.1);font-weight:600}#opts label.case{grid-template-columns:1fr 58px;cursor:pointer}
+#opts label.inactif{opacity:.4}
 #opts h3+label,#opts .row+label,#action-result:empty+label{border-top:0}
 #opts input,#opts select{height:44px;border-radius:11px;border:1px solid rgba(168,194,246,.3);background:rgba(4,8,18,.62);color:#fff;padding:0 12px;width:100%;font-size:18px;font-weight:600}
 #opts select{appearance:none;-webkit-appearance:none;padding-right:30px;background:rgba(4,8,18,.62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffd21a' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 9l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 10px center/15px}
@@ -233,7 +240,7 @@ h1,h2,h3,p{margin:0}
 <div id="stage"><canvas id="view" aria-label="Course de Formule 1 vue du dessus"></canvas>
 <div id="lumiere"></div>
 <header id="tete"><h1 id="nomC"></h1><small id="paysC"></small><strong id="lap"></strong></header>
-<div id="consigne"></div>
+<div id="consigne"><span id="consigneT"></span></div>
 <div id="infos"><div id="hearts"><b id="heartsN">❤️ 0</b><div class="jauge"><i id="heartsBar"></i></div><span id="heartsT"></span></div><div id="gifts"><span>🌹<b>5 s</b><small>1+</small></span><span>🎁<b>10 s</b><small>50+</small></span><span>👑<b>30 s</b><small>500+</small></span></div></div>
 <div id="envol"></div><div id="ligne2"></div>
 <div id="board"></div><canvas id="mini" width="300" height="300"></canvas><div id="feed"></div>
@@ -257,7 +264,7 @@ h1,h2,h3,p{margin:0}
 <button id="gear">⚙️ Réglages</button>
 
 <section id="opts" hidden>
- <div class="barre"><div><h2>Réglages</h2><p id="version">Chat GP F1 — version 13</p></div><button id="close">Retour au jeu</button></div>
+ <div class="barre"><div><h2>Réglages</h2><p id="version">Chat GP F1 — version 14</p></div><button id="close">Retour au jeu</button></div>
  <div class="carte"><h3 data-ic="lien">1. Connexion TikTok</h3><p id="stat" role="status">Non connecté.</p>
  <ol id="aide"><li>Sur ton ordinateur, ouvre l’application TikFinity et connecte ton compte TikTok.</li><li>Ouvre ce fichier dans Chrome : le jeu se relie tout seul au chat.</li><li>Dans TikTok LIVE Studio ou OBS, capture la fenêtre du jeu.</li></ol>
  <label id="l-user" hidden>Ton pseudo TikTok<input id="o-user" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="sans le @"></label>
@@ -283,7 +290,9 @@ h1,h2,h3,p{margin:0}
  <label class="case">Événement surprise (pluie ou vent)<input type="checkbox" id="o-events"></label>
  <label class="case">Voiture de sécurité<input type="checkbox" id="o-secu"></label>
  <label class="case">Bandeaux de course (tête, remontée, tête-à-queue, meilleur tour)<input type="checkbox" id="o-infos"></label>
- <label class="case">Petite ligne de conseils sous la consigne jaune<input type="checkbox" id="o-ligne2"></label>
+ <label class="case">Consigne rotative (la bande jaune change d’action)<input type="checkbox" id="o-rotation"></label>
+ <label>Changer de consigne toutes les<select id="o-tourne"><option value="3">3 secondes</option><option value="4">4 secondes</option><option value="5">5 secondes</option><option value="6">6 secondes</option></select></label>
+ <label class="case" id="l-ligne2">Petite ligne de conseils (si la consigne est fixe)<input type="checkbox" id="o-ligne2"></label>
  <label class="case">Vote du prochain circuit<input type="checkbox" id="o-vote"></label>
  <label class="case">Boosts cadeaux (5 s, 10 s, 30 s)<input type="checkbox" id="o-gift"></label>
  <label class="case">Nouvel abonné : bandeau et boost 5 s<input type="checkbox" id="o-follow"></label>
@@ -333,7 +342,8 @@ h1,h2,h3,p{margin:0}
   <button data-test="secu">Voiture de sécurité</button><button data-test="evenement">Pluie / vent</button>
   <button data-test="tour">Dernier tour</button><button data-test="vote">Vote du circuit</button>
   <button data-test="circuit">Circuit suivant</button><button data-test="podium">Podium</button>
-  <button data-test="rappel">Rappel</button><button data-test="depart">Départ manuel (4 pilotes)</button>
+  <button data-test="rappel">Rappel</button><button data-test="consigne">Consigne : tout vérifier</button>
+  <button data-test="consigne-voir">Consigne : voir phase par phase</button><button data-test="depart">Départ manuel (4 pilotes)</button>
   <button data-test="reset">Réinitialiser la manche</button><button data-test="son">Tester le son</button><button data-test="voix">Tester la voix</button>
   <button data-test="voix-interdit">Voix et pseudo interdit</button>
  </div>
@@ -348,7 +358,7 @@ const $=s=>document.querySelector(s),TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v,
 const rngOf=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const R=Math.random,pick=a=>a[R()*a.length|0];
 const SERVEUR='serveur' in document.documentElement.dataset,LOCAL=SERVEUR||/^file:|^http:\/\/(localhost|127\.)/.test(location.href);
-const VERSION=13,MAXF=40; // MAXF : nombre réel de F1 en piste au maximum. Au-delà, liste d'attente prioritaire pour la course suivante
+const VERSION=14,MAXF=40; // MAXF : nombre réel de F1 en piste au maximum. Au-delà, liste d'attente prioritaire pour la course suivante
 
 /* ---------- équilibrage : tous les chiffres du jeu sont ici (documentés dans le README) ---------- */
 const BAL={
@@ -409,13 +419,13 @@ const premier=t=>{const m=String(t).match(reSigne);return m?SIGNE[m[0].replace(/
 const habille=racine=>{const w=document.createTreeWalker(racine,NodeFilter.SHOW_TEXT),L=[];while(w.nextNode())if(w.currentNode.data.match(reSigne))L.push(w.currentNode);for(const n of L)n.replaceWith(...morceaux(n.data))};
 
 /* ---------- réglages ---------- */
-const DEF={user:'',key:'',url:'ws://localhost:21213/',demo:!LOCAL,gift:true,track:'auto',laps:4,bikes:20,bots:true,secu:true,infos:true,ligne2:true,voice:true,volVoice:80,wait:30,hearts:200,events:true,vote:true,follow:true,remind:true,remindT:90,podium:14,mute:false,music:true,volEngine:25,volMusic:15,volFx:30,ver:VERSION};
+const DEF={user:'',key:'',url:'ws://localhost:21213/',demo:!LOCAL,gift:true,track:'auto',laps:4,bikes:20,bots:true,secu:true,infos:true,ligne2:true,rotation:true,tourne:4,voice:true,volVoice:80,wait:30,hearts:200,events:true,vote:true,follow:true,remind:true,remindT:90,podium:14,mute:false,music:true,volEngine:25,volMusic:15,volFx:30,ver:VERSION};
 const S={...DEF};
 try{const old=JSON.parse(localStorage.getItem('chatgp')||'{}');
- if(old.ver===VERSION||old.ver===11||old.ver===12)Object.assign(S,old,{ver:VERSION}); // réglages de la version 11 repris
+ if(old.ver===VERSION||old.ver===11||old.ver===12||old.ver===13)Object.assign(S,old,{ver:VERSION}); // réglages de la version 11 repris
  else for(const k of['user','key','url','hearts','gift','events','vote','follow'])if(k in old)S[k]=old[k]; // ancienne version : on garde la connexion, le reste repart sur les réglages F1
 }catch{}
-for(const[k,a,b]of[['laps',1,12],['bikes',6,MAXF],['wait',10,300],['hearts',100,1000],['remindT',60,120],['podium',8,30],['volEngine',0,100],['volMusic',0,100],['volFx',0,100],['volVoice',0,100]]){const v=Number(S[k]);S[k]=Number.isFinite(v)?clamp(Math.round(v),a,b):DEF[k]}
+for(const[k,a,b]of[['laps',1,12],['bikes',6,MAXF],['wait',10,300],['hearts',100,1000],['remindT',60,120],['podium',8,30],['tourne',3,6],['volEngine',0,100],['volMusic',0,100],['volFx',0,100],['volVoice',0,100]]){const v=Number(S[k]);S[k]=Number.isFinite(v)?clamp(Math.round(v),a,b):DEF[k]}
 S.user=String(S.user||'');S.key=String(S.key||'');
 const save=()=>{try{localStorage.setItem('chatgp',JSON.stringify(S))}catch{}};
 
@@ -1036,13 +1046,12 @@ const TERMES_PSEUDO = [
   'raciste', 'fasciste', 'antisemite', 'homophobe', 'xenophobe', 'islamophobe',
   'supremaciste', 'genocide', 'shoah', 'holocauste', 'djihad', 'kamikaze', 'attentat',
   'assassin', 'suicide', 'egorge', 'decapite', 'mineur', 'esclavagiste',
-  'enfantnu', 'enfantnue', 'grosporc',
 ].map(ecraser);
 // Mots courts ou ambigus : segment entier seulement (évite « concorde »,
 // « computer », « culture », « habite », « boss », « princesse »…).
 const MOTS_PSEUDO = new Set([
   'con', 'pd', 'cul', 'pute', 'bite', 'sexe', 'viol', 'baise', 'nude', 'nudes',
-  'mort', 'tueur', 'loli', 'shota', 'mym', 'moche', 'laid', 'laide', 'porc', 'nu', 'nue',
+  'mort', 'tueur', 'loli', 'shota', 'mym', 'moche', 'laid', 'laide',
 ].map(canonMasque));
 // Segments exacts (leur forme canonique entrerait en collision : « xxx » -> « x »,
 // « chatte » -> « chat », qui doit rester libre : « chat_noir »).
@@ -1139,13 +1148,59 @@ function alerteTick(dt){const e=$('#alerte');
  if(!file.length||phase=='lights'||(phase=='podium'&&phT<5))return; // au podium, le vainqueur d'abord
  const a=alCur=file.shift();a.vu=now;alT=file.length>3?Math.min(2,a.dur):a.dur;if(!$('#rappel').hidden)finRappel();
  e.className=a.genre+(a.titre.length>25?' long':'');const[c,m,d]=e.children;c.style.background=a.ci!=null?teinte(a.ci):'';m.replaceChildren(ico(premier(a.titre)||{abonne:'etoile',coeur:'coeur',event:'alerte'}[a.genre]||'drapeau'));riche(d.children[0],(a.titre.includes('🤖')?'🤖 ':'')+sansSigne(a.titre));riche(d.children[1],sansSigne(a.texte||''));placer();e.hidden=false;e.style.animation='none';void e.offsetWidth;e.style.animation='';if(a.genre=='abonne')son('abonne')}
-/* ---------- grande consigne jaune et ligne secondaire ---------- */
-const CONSIGNES={lobby:'Écris ta <b>COULEUR</b> pour participer',lights:'Prépare-toi… <b>BOOST</b> au départ !',race:'Écris <b>BOOST</b> pour accélérer',podium:'Écris ta <b>COULEUR</b> pour la prochaine course !'};
-const majConsigne=()=>{$('#consigne').innerHTML=CONSIGNES[phase]};
+/* ---------- grande consigne jaune : une action à la fois, qui tourne selon la phase ----------
+   <b> = mot à écrire dans le chat (étiquette noire). <em> = geste à faire (icône, pas d'étiquette). */
+const CONS={
+ couleur:{t:'Choisis ta <b>COULEUR</b> pour commencer',v:'rCouleur'},
+ vote:{t:'Vote pour le prochain circuit : écris <b>1</b> <b>2</b> ou <b>3</b>',v:'rVote'},
+ jauge:{t:'<em>TAPOTE</em> l’écran pour remplir la jauge cœurs',ic:'coeur',v:'rTap'},
+ feux:{t:'Prépare-toi… écris <b>BOOST</b> dès le départ !'},
+ boost:{t:'Écris <b>BOOST</b> pour accélérer',v:'rBoost'},
+ box:{t:'Passe au <b>BOX</b> pour tes pneus',v:'rBox'},
+ rejoindre:{t:'Choisis une <b>COULEUR</b> pour rejoindre la course',v:'rEntrer',pal:1},
+ tapote:{t:'<em>TAPOTE</em> pour la Pluie de cœurs',ic:'coeur',v:'rTap'},
+ cadeau:{t:'Un <em>CADEAU</em> = un boost pour ta F1',ic:'cadeau',v:'rCadeau'},
+ abo:{t:'<em>ABONNE-TOI,</em> boost offert',ic:'etoile',v:'rAbo'},
+ relance:{t:'Écris <b>BOOST</b> pour la relance'},
+ fin:{t:'Dernier tour, écris <b>BOOST</b> pour tout donner !'},
+ suivante:{t:'Choisis ta <b>COULEUR</b> pour la prochaine course',pal:1},
+ bravo:{t:'<em>BRAVO</em> aux gagnants !',ic:'coupe'},
+ // consignes fixes de la version 13, quand la rotation est coupée
+ f_lobby:{t:'Écris ta <b>COULEUR</b> pour participer'},f_lights:{t:'Prépare-toi… <b>BOOST</b> au départ !'},f_race:{t:'Écris <b>BOOST</b> pour accélérer'},f_podium:{t:'Écris ta <b>COULEUR</b> pour la prochaine course !'}};
+// Situation du moment et liste des messages utiles, dans l'ordre. Rien n'est promis si le réglage correspondant est coupé.
+function programme(){
+ if(!S.rotation)return['fixe',['f_'+phase]];
+ if(phase=='lights')return['feux',['feux']];
+ if(phase=='podium')return phT<S.tourne?['bravo',['bravo']]:['suivante',['suivante']];
+ if(phase=='lobby')return S.wait-phT<6?['vite',['couleur']]:['grille',S.vote&&S.track=='auto'?['couleur','vote','couleur','jauge']:['couleur','jauge']];
+ if(finished.length)return['suivante',['suivante']];
+ if(evt&&evt.type=='safety')return['relance',['relance']];
+ if(derTour)return['fin',['fin','fin','tapote']];
+ const plein=nbVus()>=MAXF; // 40 spectateurs en piste : on ne promet pas d'entrer tout de suite
+ return['course',['box',plein?'suivante':'rejoindre','tapote',S.gift&&'cadeau',S.follow&&'abo'].filter(Boolean).flatMap(k=>['boost',k])]}
+let consK='',consQ='',consI=0,consT=0,consN=0,consVoix=-60;
+function ecrireConsigne(k){const c=CONS[k],e=$('#consigneT'),z=$('#consigne');e.innerHTML=c.t;if(c.ic)e.prepend(ico(c.ic));
+ z.style.setProperty('--k',1);const w=e.scrollWidth,m=z.clientWidth*.93;if(w>m)z.style.setProperty('--k',(m/w*.995).toFixed(3)); // un message long est réduit juste ce qu'il faut, jamais coupé
+ palette(!!c.pal&&phase=='race')}
+function montrerConsigne(k,direct){if(k==consK)return;consK=k;const n=++consN,e=$('#consigneT');if(direct){e.classList.remove('passe');ecrireConsigne(k);return}
+ e.classList.add('passe');setTimeout(()=>{if(n!=consN)return;ecrireConsigne(k);e.classList.remove('passe')},130)}
+function majConsigne(){const[q,L]=programme();consQ=q;consI=0;consT=S.tourne;consK='';montrerConsigne(L[0],true)}
+function consigneTick(dt){const[q,L]=programme();
+ if(q!=consQ){consQ=q;consI=0;consT=S.tourne;montrerConsigne(L[0]);return}
+ if((consT-=dt)>0)return;consT=S.tourne;if(L.length<2){montrerConsigne(L[0]);return}
+ const k=L[++consI%L.length];if(phase=='race'&&rapVu>0){consI--;montrerConsigne(L[0]);return} // un rappel est affiché : la consigne reste sur l'action principale
+ montrerConsigne(k);
+ // De temps en temps, le commentateur dit la même chose que l'écran : au plus une fois toutes les 75 s, jamais près d'un rappel.
+ const c=CONS[k];if(c.v&&now-consVoix>75&&now-vxFin>8&&!voixOccupee()&&phT>10&&rapVu<=0&&(!S.remind||S.remindT-rapT>15)&&dire(c.v,{},1,3))consVoix=now}
+// Les 7 couleurs, sous la consigne, seulement pendant le message qui demande une couleur en course.
+let palVue=false;
+function palette(v){if(persoT>0){palVue=false;return}const e=$('#ligne2');if(v){e._t=null;e.className='palette';e.replaceChildren(...LIV.map((l,i)=>{const s=el('span','',l.N);s.style.setProperty('--c',teinte(i));return s}))}else if(palVue){e._t=null;e.className='';e.replaceChildren()}palVue=v}
+/* Ligne de conseils de la version 13 : seulement si la rotation est coupée. */
 const LIGNE2=[{t:'🛞 BOX = pneus neufs'},{t:'❤️ Tapote pour la Pluie de cœurs'},{t:'🎁 Cadeau = gros boost',si:()=>S.gift},{t:'⭐ Abonne-toi = boost 5 s',si:()=>S.follow}];
 let l2I=0,l2T=0,persoT=0;
 function perso(t){persoT=3;const e=$('#ligne2');riche(e,t);e.className='perso'} // alerte brève : la consigne jaune reste visible
-function ligne2Tick(dt){const e=$('#ligne2');if(persoT>0){persoT-=dt;if(persoT<=0||phase!='race'){persoT=0;l2T=0}return}
+function ligne2Tick(dt){const e=$('#ligne2');if(persoT>0){persoT-=dt;if(persoT<=0||phase!='race'){persoT=0;l2T=0;e._t=null;e.className='';e.replaceChildren();palette(!!(CONS[consK]||{}).pal&&phase=='race')}return}
+ if(S.rotation)return;
  if((l2T-=dt)>0)return;l2T=8;e.className='';if(!S.ligne2){riche(e,'');return}for(let k=0;k<LIGNE2.length;k++){const l=LIGNE2[l2I++%LIGNE2.length];if(!l.si||l.si()){riche(e,l.t);return}}}
 /* ---------- rappels en rotation ---------- */
 let rapT=0,rapI=0,rapVu=0;
@@ -1475,6 +1530,9 @@ const PH={
  rAbo:['Abonnez-vous, vous gagnez cinq secondes de boost !','Un abonnement, et votre voiture part avec un boost !','Si la course vous plaît, abonnez-vous !','Cinq secondes de boost offertes à chaque nouvel abonné !','Pas encore abonné ? C’est le moment, un boost vous attend !','Rejoignez-nous en vous abonnant, on vous accueille avec un boost !'],
  rCadeau:['Un cadeau donne un vrai boost à votre voiture !','Pour dépasser tout le monde, un cadeau et ça part !','Chaque cadeau, même une rose, donne un boost !','Le boost cadeau est le plus puissant du jeu !','Envie de remonter au classement ? Un cadeau peut tout changer !'],
  rCouleur:['Écrivez votre couleur pour rejoindre la course !','Bleu, rouge, noir, vert, jaune, orange, violet : choisissez !','Une couleur dans le chat, et vous êtes pilote !','Il reste des places sur la grille, écrivez une couleur !','Pour participer, c’est simple : écrivez votre couleur !'],
+ rVote:['Votez pour le prochain circuit : écrivez un, deux ou trois !','Quel circuit ensuite ? Un, deux ou trois, à vous de voter !','Le prochain circuit, c’est vous qui le choisissez : un, deux ou trois !','Les votes sont ouverts pour le prochain circuit !'],
+ rBox:['Pensez à écrire BOX pour changer vos pneus !','Des pneus neufs, ça change tout : écrivez BOX !','Si votre voiture ralentit, passez au stand avec BOX !','Surveillez le trait vert au classement, et écrivez BOX quand il baisse !','BOX dans le chat, et vos pneus sont neufs !'],
+ rEntrer:['Vous arrivez ? Écrivez une couleur pour entrer en course !','Bleu, rouge, noir, vert, jaune, orange ou violet : une couleur, et vous roulez !','La course est ouverte, écrivez une couleur pour rejoindre le peloton !','Pas besoin d’attendre, une couleur dans le chat et vous êtes en piste !','Bienvenue aux nouveaux, choisissez une couleur pour prendre le volant !'],
  rBoost:['Écrivez BOOST pour accélérer !','Le bon moment pour un BOOST, c’est la ligne droite !','Pensez au BOOST, mais sans spammer, sinon ça surchauffe !','BOOST dans le chat, et votre voiture s’envole !','Attendez que la barre bleue remonte, puis BOOST !','Un BOOST bien placé vaut mieux que dix à la suite !'],
  test:['Un, deux, un, deux, le commentateur est en place !','Ici le commentateur, est-ce que vous m’entendez ?','Essai de la voix, tout est prêt pour la course !','Bonjour à tous, le micro fonctionne !']};
 let vxFile=[],vxDit=null,vxJeton=0,vxFin=-99,vxVoix=null,vxReserve={},vxRecent=[],vxPret=false;
@@ -1549,17 +1607,17 @@ function demo(dt){if(!demoOk()||phase=='podium')return;demoT-=dt;if(demoT>0)retu
  if(phase=='lobby'&&b&&R()<.5)chat('demo:'+n,n,String(1+(R()*3|0)),'',1);else chat('demo:'+n,n,phase=='lobby'||!b?pick(LIV).n:b.ty<30?'box':'boost','',1);if(phase=='race'&&R()<.35)like('demo:'+n,n,'',3+(R()*6|0))}
 
 /* ---------- commandes de l’hôte ---------- */
-const F={user:'#o-user',key:'#o-key',url:'#o-url',demo:'#o-demo',gift:'#o-gift',track:'#o-track',laps:'#o-laps',bikes:'#o-bikes',wait:'#o-wait',hearts:'#o-hearts',events:'#o-events',vote:'#o-vote',follow:'#o-follow',remind:'#o-remind',remindT:'#o-remindt',podium:'#o-podium',mute:'#o-mute',music:'#o-music',volEngine:'#o-volengine',volMusic:'#o-volmusic',volFx:'#o-volfx',bots:'#o-bots',secu:'#o-secu',infos:'#o-infos',ligne2:'#o-ligne2',voice:'#o-voice',volVoice:'#o-volvoice'};
+const F={user:'#o-user',key:'#o-key',url:'#o-url',demo:'#o-demo',gift:'#o-gift',track:'#o-track',laps:'#o-laps',bikes:'#o-bikes',wait:'#o-wait',hearts:'#o-hearts',events:'#o-events',vote:'#o-vote',follow:'#o-follow',remind:'#o-remind',remindT:'#o-remindt',rotation:'#o-rotation',tourne:'#o-tourne',podium:'#o-podium',mute:'#o-mute',music:'#o-music',volEngine:'#o-volengine',volMusic:'#o-volmusic',volFx:'#o-volfx',bots:'#o-bots',secu:'#o-secu',infos:'#o-infos',ligne2:'#o-ligne2',voice:'#o-voice',volVoice:'#o-volvoice'};
 $('#o-track').append(new Option('Chacun son tour','auto'),...TRACKS.map((t,i)=>new Option(nomJoli(i),i)));
-const nombres=new Set(['hearts','remindT','podium']);
-const majOptions=()=>{$('#gifts').hidden=!S.gift;$('#duree').textContent='Environ '+(T?chronoMots(S.laps*T.tour+10):'')+' de course sur '+(T?nomJoli(trackI):'')+'.'};
+const nombres=new Set(['hearts','remindT','podium','tourne']);
+const majOptions=()=>{$('#l-ligne2').classList.toggle('inactif',S.rotation);$('#gifts').hidden=!S.gift;$('#duree').textContent='Environ '+(T?chronoMots(S.laps*T.tour+10):'')+' de course sur '+(T?nomJoli(trackI):'')+'.'};
 const chronoMots=t=>{t=Math.round(t/10)*10;return t<60?t+' s':(t/60|0)+' min'+(t%60?' '+t%60+' s':'')};
 for(const k in F){const e=$(F[k]);if(e.type=='checkbox')e.checked=S[k];else e.value=S[k];if(e.tagName=='SELECT'&&e.selectedIndex<0){e.append(new Option(S[k],S[k],true,true))}
  e.addEventListener('change',()=>{
   if(e.type=='checkbox')S[k]=e.checked;else if(e.type=='number'||e.type=='range'){const v=Math.round(+e.value);S[k]=clamp(e.value===''||!Number.isFinite(v)?DEF[k]:v,+e.min,+e.max);e.value=S[k]}
   else S[k]=k=='user'?(e.value=e.value.trim().replace(/^@/,'')):k=='key'?(e.value=e.value.trim()):nombres.has(k)?+e.value:e.value;save();
   if(k=='hearts'){heartsLvl=0;heartsGoal=S.hearts;hearts=Math.min(hearts,heartsGoal-1);heartsHud()}
-  if((k=='vote'||k=='track')&&phase=='lobby')renderVote();if(k=='events'&&!S.events)plan.surprise=null;if(k=='secu'&&!S.secu)plan.secu=null;if(k=='ligne2')l2T=0;if(/mute|music|vol|voice/.test(k)){if(!voixOn())taire();audio();applyVolumes();etatSon();etatVoix()}
+  if((k=='vote'||k=='track')&&phase=='lobby')renderVote();if(k=='events'&&!S.events)plan.surprise=null;if(k=='secu'&&!S.secu)plan.secu=null;if(k=='ligne2')l2T=0;if(k=='rotation'||k=='tourne'){l2T=0;persoT=0;$('#ligne2').className='';riche($('#ligne2'),'');palVue=false;majConsigne()}if(/mute|music|vol|voice/.test(k)){if(!voixOn())taire();audio();applyVolumes();etatSon();etatVoix()}
   if(k=='remind'&&!S.remind)finRappel();if(k=='url')reconnect();
   if(phase=='lobby'){const t=phT;if(k=='track'&&S.track!='auto'&&+S.track!=trackI){trackI=+S.track;setPhase('lobby',true);phT=t}if(k=='bikes'||k=='bots'){places=nbPlaces();bikes=Array.from({length:places},(_,i)=>mk(null,i));seat()}laps=S.laps}
   if(k=='demo'&&!demoOk())purgeDemo();majOptions();hud()})}
@@ -1588,6 +1646,7 @@ const BLOQUE='🔒 Tests bloqués pendant un vrai live. Appuie d’abord sur Dé
 const voiture=id=>bikes.find(b=>b.p?.id==id),enCourse=()=>{if(phase!='race'){if(phase=='podium')setPhase('lobby',true);testChat(ID,'rouge');setPhase('race')}else testChat(ID,'rouge');for(const b of bikes)b.lag=0};
 const boostDe=id=>Math.round((voiture(id)?Math.max(0,voiture(id).sup):0)+(people.get(id)?.giftBoost||0));
 const VOIR=' Ferme les Réglages pour le voir.';
+let consVoir=0;
 const TESTS={
  normal(){if(phase!='lobby')setPhase('lobby',true);const n=LIV.filter(l=>{testChat('pilote_'+l.n,l.n);const b=voiture('pilote_'+l.n);return b&&LIV[b.ci].n==l.n}).length;testChat(ID,'rouge');return n==7&&voiture(ID)?'✅ Pilotes : les 7 couleurs ont rejoint la grille.'+VOIR:'⚠️ Couleurs reconnues : '+n+'/7.'},
  interdit(){const bad='pilote_'+'con'+'nard'+'_test',av=people.size;testChat(bad,'rouge');essai({event:'gift',data:{user:{uniqueId:bad},giftType:2,repeatEnd:true,diamondCount:1}});essai({event:'follow',data:{user:{uniqueId:bad}}});essai({event:'like',data:{user:{uniqueId:bad},likeCount:5}});return people.size==av&&!joined.has(bad)?'🛡️ Pseudo interdit : recalé par le commentaire, le cadeau, l’abonnement et les cœurs. Jamais affiché.':'⚠️ Le pseudo interdit est passé : ne lance pas de live.'},
@@ -1611,6 +1670,19 @@ const TESTS={
  circuit(){circuitSuivant();return $('#test-result').textContent},
  podium(){enCourse();const o=[voiture(ID),...bikes.filter(b=>b.p&&b.p.id!=ID),...bikes.filter(b=>b.bot)].filter(Boolean);order=o;o.forEach((b,i)=>{b.s=laps*T.L-Math.max(0,i-2)*260;b.v=500;b.done=0;if(i<3)b.done=now+i*1.7});finished=o.slice(0,3);winnerT=now;departT=now-150;meilleur=null;setPhase('podium');return'✅ Podium : fin de course simulée.'+VOIR},
  rappel(){finRappel();if(phase=='podium'||phase=='lights')setPhase('lobby',true);const t=rappel();return t?'✅ Rappel affiché : '+t:'⚠️ Aucun rappel.'},
+ // Passe toutes les phases en accéléré avec les vraies règles, et contrôle l'ordre des messages.
+ consigne(){const r0=S.rotation,vo=S.voice,laisse=[],suite=n=>{const v=[consK];for(let i=0;i<n*S.tourne*10+4;i++){phT+=0;consigneTick(.1);if(v[v.length-1]!=consK)v.push(consK)}return v},ok=(c,t)=>{if(!c)laisse.push(t)};
+  finRappel();S.voice=false;S.rotation=true;
+  setPhase('lobby',true);phT=0;majConsigne();const g=suite(4);ok(g[0]=='couleur'&&g.includes('jauge')&&(!(S.vote&&S.track=='auto')||g.includes('vote'))&&g.every(k=>/^(couleur|vote|jauge)$/.test(k)),'grille');
+  setPhase('lights');const f=suite(3);ok(f.join()=='feux','feux');
+  setPhase('race');evt=null;finished=[];derTour=false;majConsigne();const c=suite(10),nb=c.filter(k=>k=='boost').length;ok(c[0]=='boost'&&nb*2>=c.length-1&&c.includes('box')&&c.includes('tapote')&&c.includes('cadeau')==S.gift&&c.includes('abo')==S.follow,'course');
+  derTour=true;const d=suite(4);ok(d.slice(1).every(k=>k=='fin'||k=='tapote')&&d.includes('fin'),'dernier tour');derTour=false;
+  evt={type:'safety',t:9,s:null};consigneTick(.1);ok(consK=='relance','relance');evt=null;
+  setPhase('podium');phT=0;majConsigne();const p1=consK;phT=S.tourne+1;consigneTick(.1);ok(p1=='bravo'&&consK=='suivante','podium');
+  S.rotation=false;const fx=[];for(const p of['lobby','lights','race','podium']){setPhase(p,true);suite(2);fx.push(consK)}ok(fx.join()=='f_lobby,f_lights,f_race,f_podium','rotation coupée');
+  S.rotation=r0;S.voice=vo;setPhase('lobby',true);
+  return laisse.length?'⚠️ Consigne à revoir : '+laisse.join(', ')+'.':'✅ Consigne : grille '+g.length+' messages, feux fixe, course '+c.length+' messages dont '+nb+' BOOST, dernier tour, relance, podium. Rotation coupée = consigne fixe.'},
+ 'consigne-voir'(){const E=[['grille',()=>setPhase('lobby',true)],['feux',()=>{setPhase('lobby',true);setPhase('lights')}],['course',()=>{enCourse();derTour=false;majConsigne()}],['dernier tour',()=>{TESTS.tour()}],['podium',()=>{TESTS.podium()}]],[n,go]=E[consVoir++%5];go();majConsigne();return'✅ Consigne, phase « '+n+' » : « '+$('#consigneT').textContent.replace(/\s+/g,' ').trim()+' ». Appuie encore pour la phase suivante.'+VOIR},
  depart(){joined.clear();setPhase('lobby',true);['pilote_un','pilote_deux','pilote_trois','pilote_quatre'].forEach((n,i)=>testChat(n,LIV[i].n));return launch()&&phase=='lights'?'✅ Départ manuel : les feux sont lancés avec 4 pilotes, grille incomplète.'+VOIR:'⚠️ Départ manuel impossible.'},
  reset(){reinitialiser();return $('#test-result').textContent},
  voix(){if(!voixOn())return S.mute?'Silence complet activé : décoche-le pour tester.':'Commentateur coupé : active-le dans Réglages → Son.';audio();taire();testing=true;dire('test',{},6);testing=false;return'✅ Voix : « '+vxDit?.t+' » Volume '+S.volVoice+' %. Moteur et musique baissent pendant la phrase.'},
@@ -1638,7 +1710,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
 
 /* ---------- boucle ---------- */
 let last=0,ht=0;
-function tick(dt){for(let r=dt;r>1e-6;r-=1/60)step(Math.min(r,1/60));demo(dt);alerteTick(dt);rappelTick(dt);ligne2Tick(dt);voixTick();camera(dt);if(bigT>0&&(bigT-=dt)<=0)$('#big').hidden=true;
+function tick(dt){for(let r=dt;r>1e-6;r-=1/60)step(Math.min(r,1/60));demo(dt);alerteTick(dt);rappelTick(dt);ligne2Tick(dt);consigneTick(dt);voixTick();camera(dt);if(bigT>0&&(bigT-=dt)<=0)$('#big').hidden=true;
  if((idle+=dt)>4&&$('#opts').hidden)document.body.classList.add('idle');
  if((ht-=dt)<=0){ht=.2;hud();mini()}audioUpdate(dt)}
 let rates=0,moyDt=.0167,qT=0,qHaut=0;
@@ -1650,7 +1722,7 @@ size();for(let i=0;i<7;i++)$('#couleurs').append((()=>{const l=LIV[i],e=el('span
 for(let i=0;i<7;i++){for(const b of[-1,0,1])f1(i,b);f1(i,0,true)} // toutes les F1 sont prêtes avant la première course
 habille($('#stage'));for(const e of document.querySelectorAll('h3[data-ic]'))e.prepend(ico(e.dataset.ic));for(const e of document.querySelectorAll('input[type=range]')){const f=()=>e.style.setProperty('--p',e.value+'%');f();e.addEventListener('input',f);e.addEventListener('change',f)}
 setPhase('lobby');majOptions();choisirVoix();etatVoix();connect();
-window.CHATGP={tick,render,chat,receive,setPhase,startEvent,addHearts,castVote,launch,gift,giftTier,giftEvent,follow,like,demoOk,purgeDemo,setLinked,motsCles,pseudoInterdit,BAL,LIV,S,TESTS,mk,at,f1,build,get s(){return{phase,now,phT,order,T,cache,focus,finished,cam,trackI,TRACKS,joined,bikes,parts,hearts,heartsGoal,heartsLvl,heartsTot,evt,voteCands,votes,pendingTrack,people,linked,laps,resultats,duree,file,alCur,abonnes,series,winnerT,departT,attente,plan,meilleur,places,Q,vxDit,vxFile,journal,duck,ac}},set Q(v){Q=v},PH,NOMS_ROBOTS,dire,nomVoix,taire,alerte};
+window.CHATGP={tick,render,chat,receive,setPhase,startEvent,addHearts,castVote,launch,gift,giftTier,giftEvent,follow,like,demoOk,purgeDemo,setLinked,motsCles,pseudoInterdit,BAL,LIV,S,TESTS,mk,at,f1,build,CONS,ecrireConsigne,montrerConsigne,programme,majConsigne,get s(){return{consK,consQ,persoT,phase,now,phT,order,T,cache,focus,finished,cam,trackI,TRACKS,joined,bikes,parts,hearts,heartsGoal,heartsLvl,heartsTot,evt,voteCands,votes,pendingTrack,people,linked,laps,resultats,duree,file,alCur,abonnes,series,winnerT,departT,attente,plan,meilleur,places,Q,vxDit,vxFile,journal,duck,ac}},set Q(v){Q=v},PH,NOMS_ROBOTS,dire,nomVoix,taire,alerte};
 // Les numéros utilisent la police du jeu : on redessine les F1 une fois qu'elle est chargée.
 (document.fonts?.load?Promise.all([document.fonts.load('italic 900 20px "Barlow Condensed"'),document.fonts.ready]):Promise.resolve()).then(()=>{sprites.clear();LOGO.m={};document.querySelectorAll('#couleurs img').forEach((e,i)=>e.src=LOGO(i,true));for(let i=0;i<7;i++){for(const b of[-1,0,1])f1(i,b);f1(i,0,true)}first=true}).catch(()=>{});requestAnimationFrame(loop);
 }

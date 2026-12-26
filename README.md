@@ -1,4 +1,4 @@
-# Chat GP F1 — version 13
+# Chat GP F1 — version 14
 
 Une course de Formule 1 pilotée par le chat de ton live TikTok. Chaque spectateur écrit une **couleur** pour avoir sa F1, **BOOST** pour accélérer, **BOX** pour les pneus. Des robots complètent la grille, un commentateur vocal anime la course, et tout tourne en boucle : grille → feux → course → podium → grille suivante.
 
@@ -55,7 +55,27 @@ Le boost cadeau ne s'écoule ni au stand, ni en tête-à-queue, ni derrière la 
 - **Couleurs** : la couleur n'entre dans aucun calcul de vitesse. Sur 240 courses à niveau égal, place moyenne entre 10,4 et 10,6 pour les 7 couleurs.
 - **Robots** : seul contre 19 robots, un spectateur qui booste bien gagne environ 8 fois sur 10 ; un spectateur inactif finit en moyenne 15e.
 
-## Rendu de la version 13
+## Consigne rotative (version 14)
+
+La bande jaune montre une seule action à la fois et change toutes les 4 secondes (3 à 6 au choix), en 0,3 s. Étiquette noire = mot à écrire dans le chat. Icône = geste à faire.
+
+| Phase | Messages, dans l'ordre |
+|---|---|
+| **Grille** | Choisis ta COULEUR pour commencer → Vote pour le prochain circuit : écris 1, 2 ou 3 → COULEUR → TAPOTE l'écran pour remplir la jauge cœurs. Les 6 dernières secondes : COULEUR. |
+| **Feux** | Fixe : Prépare-toi… écris BOOST dès le départ ! |
+| **Course** | Une fois sur deux : Écris BOOST pour accélérer. Entre deux : Passe au BOX pour tes pneus → Choisis une COULEUR pour rejoindre la course → TAPOTE pour la Pluie de cœurs → Un CADEAU = un boost pour ta F1 → ABONNE-TOI, boost offert. |
+| **Voiture de sécurité** | Fixe : Écris BOOST pour la relance (le BOOST part vraiment à ce moment-là). |
+| **Dernier tour** | Dernier tour, écris BOOST pour tout donner ! deux fois sur trois, puis TAPOTE. |
+| **Après l'arrivée** | Fixe : Choisis ta COULEUR pour la prochaine course. |
+| **Podium** | BRAVO aux gagnants ! (une fois), puis Choisis ta COULEUR pour la prochaine course. |
+
+- Les 7 couleurs s'affichent sous la bande pendant le message « rejoindre la course ». Une alerte de pneus ou de surchauffe passe devant.
+- Vote, cadeau et abonnement disparaissent de la rotation si leur réglage est coupé. Avec 40 spectateurs en piste, le message promet la course suivante.
+- Pendant un rappel en course, la bande reste sur BOOST.
+- Le commentateur reprend parfois la consigne affichée, au plus une fois toutes les 75 s.
+- **Réglages → Course → Consigne rotative** : coupée, on retrouve la consigne fixe et la petite ligne de conseils de la version 13.
+
+## Rendu hérité de la version 13
 
 - **F1** : modélisées en code, 7 livrées et 7 numéros inventés, aucun logo ni marque. Images préparées une fois à deux fois la taille réelle affichée sur l'iPhone (six fois la taille en points), puis réutilisées. Robots plus ternes, roues avant fixes.
 - **Panneaux en course** : 20 % de l'écran au lieu de 29 % en version 12 ; ils s'arrêtent à 40 % de la hauteur au lieu de 48 %. En grille : 59 % de la hauteur au lieu de 66 %.
@@ -89,7 +109,7 @@ Aucun bandeau pendant les feux. Au podium, ils attendent 5 s. Une information de
 ## Commentateur vocal
 
 - Voix française gratuite de ton appareil. Aucun service, aucune clé, aucun fichier audio.
-- 32 familles de phrases, plus de 200 phrases. Toutes les phrases d'une famille passent avant qu'une seule revienne.
+- 35 familles de phrases, plus de 200 phrases. Toutes les phrases d'une famille passent avant qu'une seule revienne.
 - Une seule voix à la fois, jamais coupée par une autre phrase. Priorité au départ, à l'arrivée, au podium, puis aux cadeaux, abonnés et événements, puis à la course, puis aux rappels.
 - Environ 7 à 8 phrases par minute en simulation. Un commentaire d'ambiance seulement après 16 s de silence.
 - Moteur et musique descendent à 28 % pendant la voix, puis remontent.
@@ -111,13 +131,13 @@ Les premiers noms de chaque ligne sont ceux déclarés par `tiktok-live-connecto
 2. **Render** redéploie tout seul. Rien à changer : Build `npm install`, Start `npm start`. Attends quelques minutes, puis recharge la page.
 3. **Si l'ancienne version s'affiche encore** : supprime le raccourci de l'écran d'accueil, ouvre l'adresse Render dans Safari, recharge, puis recrée le raccourci (**Partager > Sur l'écran d'accueil**).
 
-**Clé Euler Stream** : dans le jeu (Réglages → Connexion TikTok) ou dans Render (onglet **Environment**, variable `EULER_KEY`). **Jamais dans GitHub.** Ton pseudo, ta clé et tes réglages des versions 11 et 12 sont repris.
+**Clé Euler Stream** : dans le jeu (Réglages → Connexion TikTok) ou dans Render (onglet **Environment**, variable `EULER_KEY`). **Jamais dans GitHub.** Ton pseudo, ta clé et tes réglages des versions 11 à 13 sont repris.
 
 ## Checklist de test hors live
 
 Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages pour voir l'effet de chaque test.
 
-1. **Réglages** → **« Chat GP F1 — version 13 »**. Sinon, c'est encore l'ancienne version.
+1. **Réglages** → **« Chat GP F1 — version 14 »**. Sinon, c'est encore l'ancienne version.
 2. **Pilotes : les 7 couleurs** → ✅ 7 F1 de couleurs différentes.
 3. **Grille pleine de robots** → ✅ « 1 spectateur + 19 robots ». **Plusieurs pilotes** → ✅ 6/6.
 4. **Pseudo interdit** → 🛡️ et bande rouge « Un pilote au pseudo interdit a été recalé. »
@@ -129,7 +149,9 @@ Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages
 10. **Podium** → 3 marches, classement complet, puis retour à la grille. **Rappel**, **Départ manuel**, **Réinitialiser** → ✅.
 11. **Tester le son**, puis **Tester la voix** → le moteur baisse pendant la phrase. Déplace **Volume commentateur**, reteste. Décoche **Commentateur vocal** → il se tait, même après avoir rechargé la page.
 12. **Voix et pseudo interdit** → 🛡️ « jamais prononcé ».
-13. Laisse tourner deux manches sans rien toucher.
+13. **Consigne : tout vérifier** → ✅ avec le nombre de messages et de BOOST. **Consigne : voir phase par phase**, 5 fois → grille, feux, course, dernier tour, podium ; ferme les Réglages à chaque fois pour lire la bande jaune.
+14. Coupe **Consigne rotative** → « Écris BOOST pour accélérer » reste fixe en course. Remets-la.
+15. Laisse tourner deux manches sans rien toucher.
 
 ## À chaque live
 
@@ -139,7 +161,7 @@ Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages
 
 ## Sécurité
 
-- Filtre des pseudos côté serveur et côté page, avant tout affichage et toute parole. Correction d'audit Plume (v13) : « enfant nu » et « gros porc » et leurs variantes collées sont désormais recalés des deux côtés (61/61 attaques bloquées, 42/42 pseudos normaux libres aux tests hors live).
+- Filtre des pseudos inchangé, côté serveur et côté page, avant tout affichage et toute parole.
 - Le texte du chat ne quitte jamais le serveur : seuls les mots-clés du jeu sont transmis.
 - Garde aussi tes mots-clés bloqués actifs dans TikTok. Le filtre contrôle le pseudo, pas la photo de profil.
 
@@ -151,7 +173,7 @@ Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages
 
 ## Retour arrière
 
-Renvoie sur GitHub les 4 fichiers de la version 12, avec les mêmes noms.
+Renvoie sur GitHub les 4 fichiers de la version 13, avec les mêmes noms.
 
 ## Crédits
 
