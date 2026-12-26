@@ -1,4 +1,4 @@
-// Chat GP F1 — version 14 : sert le jeu et lui transmet le chat d'un live TikTok.
+// Chat GP F1 — version 16 : sert le jeu et lui transmet le chat d'un live TikTok.
 // Sécurité : les pseudos passent le filtre de Marco côté serveur, avant tout
 // envoi à la page. Un pseudo interdit ne transite jamais jusqu'à l'affichage :
 // la page reçoit seulement un événement « blocked » sans nom.
@@ -204,6 +204,19 @@ function pseudoInterdit(pseudo) {
 }
 /* FILTRE-FIN */
 
+/* COMPLEMENT-DEBUT */
+// Complément de la version 16, ajouté à côté du filtre validé, qui reste identique : quelques insultes
+// écrites en phonétique, en chiffres ou lettre par lettre passaient encore. Il ne fait qu'ajouter des refus.
+const PLUS_COLLE = ['konar', 'ankul', 'enkul', 'salope', 'heylh', 'heilh'], PLUS_SEUL = ['bite', 'bites', 'kon', 'conar', 'heyl'];
+function complement(nom) {
+  const t = String(nom || '').normalize('NFKD').replace(/[\u0300-\u036f\u200b-\u200f]/g, '').toLowerCase();
+  const l = t.replace(/[0134578@$!]/g, c => ({ 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b', '@': 'a', $: 's', '!': 'i' })[c]).replace(/[^a-z]+/g, '').replace(/(.)\1+/g, '$1');
+  if (PLUS_COLLE.some(m => l.includes(m)) && !/salopet/.test(l)) return true;
+  return PLUS_SEUL.includes(l.replace(/^x|x$/g, '')); // le pseudo entier, une fois recollé
+}
+const bloque = nom => pseudoInterdit(nom) || complement(nom);
+/* COMPLEMENT-FIN */
+
 /* MOTS-DEBUT */
 // Seuls ces mots du chat existent pour le jeu. Tout le reste du message est jeté.
 const MOTS = { bleu: 'bleu', bleue: 'bleu', bleus: 'bleu', bleues: 'bleu', rouge: 'rouge', rouges: 'rouge', noir: 'noir', noire: 'noir', noirs: 'noir', vert: 'vert', verte: 'vert', verts: 'vert', jaune: 'jaune', jaunes: 'jaune', orange: 'orange', oranges: 'orange', violet: 'violet', violete: 'violet', violets: 'violet', bost: 'boost', turbo: 'turbo', box: 'box' };
@@ -245,7 +258,7 @@ const status = (room, ok, text, code) => { room.last = { ok, text, code }; send(
 // Événements spectateurs : filtre pseudos avant envoi à la page.
 function sendViewer(room, event, data) {
   const u = data && data.user;
-  if (!u || pseudoInterdit(u.uniqueId) || (u.nickname && pseudoInterdit(u.nickname))) {
+  if (!u || bloque(u.uniqueId) || (u.nickname && bloque(u.nickname))) {
     const t = Date.now();
     if (t - (room.blockedAt || 0) > 8000) { room.blockedAt = t; send(room, 'blocked', {}); }
     return;
