@@ -1,7 +1,9 @@
-// Chat GP — version sécurisée 8 : sert le jeu et lui transmet le chat d'un live TikTok.
+// Chat GP F1 — version 11 : sert le jeu et lui transmet le chat d'un live TikTok.
 // Sécurité : les pseudos passent le filtre de Marco côté serveur, avant tout
 // envoi à la page. Un pseudo interdit ne transite jamais jusqu'à l'affichage :
 // la page reçoit seulement un événement « blocked » sans nom.
+// Les messages du chat ne quittent jamais le serveur : seuls les mots-clés du jeu
+// (couleurs, BOOST, TURBO, BOX, 1/2/3) sont transmis à la page.
 // La clé Euler envoyée par la page reste en mémoire du serveur : jamais
 // journalisée, jamais renvoyée, jamais écrite dans un fichier.
 import http from 'node:http';
@@ -158,7 +160,7 @@ const TERMES_PSEUDO = [
   'connard', 'connasse', 'salope', 'putain', 'encule', 'batard', 'abruti', 'idiot',
   'imbecile', 'bouffon', 'tocard', 'debile', 'cretin', 'enfoire', 'salopard', 'ordure',
   'pourriture', 'raclure', 'couillon', 'salaud', 'clochard', 'merde', 'fdp', 'ntm',
-  'salepute', 'groslard', 'poufiasse', 'porno', 'branle', 'masturbation', 'fellation', 'sodomie',
+  'salepute', 'groslard', 'grosporc', 'enfantnu', 'mineurnu', 'fillettenu', 'poufiasse', 'porno', 'branle', 'masturbation', 'fellation', 'sodomie',
   'couilles', 'nichons', 'violeur', 'pedophile', 'inceste', 'onlyfans', 'sextape',
   'raciste', 'fasciste', 'antisemite', 'homophobe', 'xenophobe', 'islamophobe',
   'supremaciste', 'genocide', 'shoah', 'holocauste', 'djihad', 'kamikaze', 'attentat',
@@ -201,6 +203,18 @@ function pseudoInterdit(pseudo) {
   return false;
 }
 /* FILTRE-FIN */
+
+/* MOTS-DEBUT */
+// Seuls ces mots du chat existent pour le jeu. Tout le reste du message est jeté.
+const MOTS = { bleu: 'bleu', bleue: 'bleu', bleus: 'bleu', bleues: 'bleu', rouge: 'rouge', rouges: 'rouge', noir: 'noir', noire: 'noir', noirs: 'noir', vert: 'vert', verte: 'vert', verts: 'vert', jaune: 'jaune', jaunes: 'jaune', orange: 'orange', oranges: 'orange', violet: 'violet', violete: 'violet', violets: 'violet', bost: 'boost', turbo: 'turbo', box: 'box' };
+function motsCles(message) {
+  const brut = String(message || '').slice(0, 200).trim();
+  if (/^[123]$/.test(brut)) return brut; // vote du circuit
+  const mots = brut.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').match(/[a-z]+/g) || [];
+  // lettres répétées tolérées : « BOOOOST », « rouuuge »
+  return [...new Set(mots.map(m => m.replace(/(.)\1+/g, '$1')).filter(m => Object.hasOwn(MOTS, m)).map(m => MOTS[m]))].slice(0, 4).join(' ');
+}
+/* MOTS-FIN */
 
 const PORT = process.env.PORT || 3000;
 const page = (await readFile(new URL('./index.html', import.meta.url), 'utf8')).replace('<html lang="fr">', '<html lang="fr" data-serveur>');
@@ -272,7 +286,7 @@ function follow(name, room) {
     clearTimeout(room.timer); room.timer = setTimeout(() => follow(name, room), delai * 1000);
   };
   const { WebcastEvent: E, ControlEvent: C } = TT;
-  live.on(E.CHAT, d => sendViewer(room, 'chat', { user: user(d.user), comment: String(d.comment || d.content || '').slice(0, 200) }));
+  live.on(E.CHAT, d => { const mots = motsCles(d.comment || d.content); if (mots) sendViewer(room, 'chat', { user: user(d.user), comment: mots }); }); // jamais de texte libre
   live.on(E.LIKE, d => sendViewer(room, 'like', { user: user(d.user), likeCount: Math.min(1000, nombre(d.likeCount, d.count) || 1) }));
   live.on(E.FOLLOW, d => sendViewer(room, 'follow', { user: user(d.user) })); // nouvel abonné
   live.on(E.GIFT, d => {
@@ -348,4 +362,4 @@ wss.on('connection', ws => {
 // Téléphone coupé sans prévenir : on libère sa place après deux contrôles sans réponse.
 setInterval(() => { for (const c of wss.clients) { if (!c.vivant) { c.terminate(); continue; } c.vivant = false; try { c.ping(); } catch {} } }, 45000);
 process.on('unhandledRejection', e => console.error('erreur', e?.message || e));
-server.listen(PORT, () => console.log('Chat GP prêt sur le port ' + PORT));
+server.listen(PORT, () => console.log('Chat GP F1 prêt sur le port ' + PORT));
