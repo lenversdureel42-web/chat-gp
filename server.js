@@ -1,4 +1,4 @@
-// Chat GP F1 — version 12 : sert le jeu et lui transmet le chat d'un live TikTok.
+// Chat GP F1 — version 13 : sert le jeu et lui transmet le chat d'un live TikTok.
 // Sécurité : les pseudos passent le filtre de Marco côté serveur, avant tout
 // envoi à la page. Un pseudo interdit ne transite jamais jusqu'à l'affichage :
 // la page reçoit seulement un événement « blocked » sans nom.
@@ -165,12 +165,13 @@ const TERMES_PSEUDO = [
   'raciste', 'fasciste', 'antisemite', 'homophobe', 'xenophobe', 'islamophobe',
   'supremaciste', 'genocide', 'shoah', 'holocauste', 'djihad', 'kamikaze', 'attentat',
   'assassin', 'suicide', 'egorge', 'decapite', 'mineur', 'esclavagiste',
+  'enfantnu', 'enfantnue', 'grosporc',
 ].map(ecraser);
 // Mots courts ou ambigus : segment entier seulement (évite « concorde »,
 // « computer », « culture », « habite », « boss », « princesse »…).
 const MOTS_PSEUDO = new Set([
   'con', 'pd', 'cul', 'pute', 'bite', 'sexe', 'viol', 'baise', 'nude', 'nudes',
-  'mort', 'tueur', 'loli', 'shota', 'mym', 'moche', 'laid', 'laide',
+  'mort', 'tueur', 'loli', 'shota', 'mym', 'moche', 'laid', 'laide', 'porc', 'nu', 'nue',
 ].map(canonMasque));
 // Segments exacts (leur forme canonique entrerait en collision : « xxx » -> « x »,
 // « chatte » -> « chat », qui doit rester libre : « chat_noir »).

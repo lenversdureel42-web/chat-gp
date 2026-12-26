@@ -1,4 +1,4 @@
-# Chat GP F1 — version 12
+# Chat GP F1 — version 13
 
 Une course de Formule 1 pilotée par le chat de ton live TikTok. Chaque spectateur écrit une **couleur** pour avoir sa F1, **BOOST** pour accélérer, **BOX** pour les pneus. Des robots complètent la grille, un commentateur vocal anime la course, et tout tourne en boucle : grille → feux → course → podium → grille suivante.
 
@@ -7,8 +7,8 @@ Une course de Formule 1 pilotée par le chat de ton live TikTok. Chaque spectate
 | Action du spectateur | Effet visible |
 |---|---|
 | Écrit **BLEU, ROUGE, NOIR, VERT, JAUNE, ORANGE** ou **VIOLET** | Sa F1 apparaît avec son pseudo et prend la place d'un robot. En pleine course, il entre à l'arrière. Pendant le podium, sa couleur compte pour la course suivante. |
-| Écrit **BOOST** ou **TURBO** en course | Flamme bleue, traînées, ligne bleue au classement. Pendant les feux ou derrière la voiture de sécurité, le BOOST part tout seul au bon moment. |
-| Écrit **BOX** | Passage par les stands, cercle vert, pneus qui se remplissent. |
+| Écrit **BOOST** ou **TURBO** en course | Flamme bleue, traînées à la couleur de la F1, éclair au classement. Pendant les feux ou derrière la voiture de sécurité, le BOOST part tout seul au bon moment. |
+| Écrit **BOX** | Passage par les stands, barre de progression des pneus. |
 | Écrit **1, 2 ou 3** pendant la grille | Vote pour le prochain circuit. |
 | **Tapote** l'écran | Compteur et jauge. Jauge pleine : Pluie de cœurs, flammes roses pour tous les spectateurs. |
 | Envoie un **cadeau** | Flamme orange et or, de plus en plus grande selon le palier, et compte à rebours 🎁. |
@@ -55,13 +55,22 @@ Le boost cadeau ne s'écoule ni au stand, ni en tête-à-queue, ni derrière la 
 - **Couleurs** : la couleur n'entre dans aucun calcul de vitesse. Sur 240 courses à niveau égal, place moyenne entre 10,4 et 10,6 pour les 7 couleurs.
 - **Robots** : seul contre 19 robots, un spectateur qui booste bien gagne environ 8 fois sur 10 ; un spectateur inactif finit en moyenne 15e.
 
+## Rendu de la version 13
+
+- **F1** : modélisées en code, 7 livrées et 7 numéros inventés, aucun logo ni marque. Images préparées une fois à deux fois la taille réelle affichée sur l'iPhone (six fois la taille en points), puis réutilisées. Robots plus ternes, roues avant fixes.
+- **Panneaux en course** : 20 % de l'écran au lieu de 29 % en version 12 ; ils s'arrêtent à 40 % de la hauteur au lieu de 48 %. En grille : 59 % de la hauteur au lieu de 66 %.
+- **Transparence** : dégradés, sans flou d'arrière-plan. Un flou recalculé à chaque image coûterait trop de fluidité et de batterie.
+- **Énergie et pneus** : deux filets fins sous le pseudo, seulement pour les spectateurs. Bleu = énergie, vert = pneus.
+- **Lumière** : fin de journée à Monaco et Suzuka, brume à Spa, nuit à Las Vegas, plein jour ailleurs. Piste brillante sous la pluie.
+- **Mécaniques et équilibrage** : identiques à la version 12.
+
 ## Grille, robots et plafonds
 
 - **20 F1 au départ** par défaut (réglable de 6 à 40), robots compris. Robots coupés : 4 F1 minimum pour que la boucle continue.
 - **40 F1 maximum en piste**, limite réelle. Tant qu'il reste des robots, un spectateur prend la place d'un robot. Sans robot, la grille grandit jusqu'à 40.
 - **Au-delà de 40 spectateurs** : liste d'attente, prioritaire à la course suivante. Leurs boosts sont gardés. Avant le départ, un cadeau ou un abonnement fait entrer tout de suite, à la place d'un pilote sans boost qui passe en tête de la liste d'attente. En pleine course avec 40 spectateurs, l'entrée se fait à la course suivante.
-- **Affichage** : 14 F1 dessinées en détail à l'écran au maximum ; les autres sont dessinées sans ombre ni traînée. 7 étiquettes de pseudo au maximum. 320 particules au maximum.
-- **Fluidité** : sous 48 images par seconde pendant 2 s, les effets baissent d'un cran (2 crans possibles). Ils remontent après 15 s fluides.
+- **Affichage** : 14 F1 avec ombre à l'écran au maximum. Au-delà, on simplifie d'abord les robots, jamais la carrosserie des spectateurs. 7 étiquettes de pseudo au maximum. 320 particules au maximum.
+- **Fluidité** : sous 48 images par seconde pendant 2 s, les effets baissent d'un cran (2 crans possibles). Au dernier cran, l'image passe aussi de 1320 à 1080 points de large. Ils remontent après 15 s fluides.
 - Un pilote reste inscrit tant qu'il a joué, tapoté ou offert un cadeau dans les 7 dernières minutes.
 
 ## Bandeaux de course
@@ -102,17 +111,17 @@ Les premiers noms de chaque ligne sont ceux déclarés par `tiktok-live-connecto
 2. **Render** redéploie tout seul. Rien à changer : Build `npm install`, Start `npm start`. Attends quelques minutes, puis recharge la page.
 3. **Si l'ancienne version s'affiche encore** : supprime le raccourci de l'écran d'accueil, ouvre l'adresse Render dans Safari, recharge, puis recrée le raccourci (**Partager > Sur l'écran d'accueil**).
 
-**Clé Euler Stream** : dans le jeu (Réglages → Connexion TikTok) ou dans Render (onglet **Environment**, variable `EULER_KEY`). **Jamais dans GitHub.** Ton pseudo, ta clé et tes réglages de la version 11 sont repris.
+**Clé Euler Stream** : dans le jeu (Réglages → Connexion TikTok) ou dans Render (onglet **Environment**, variable `EULER_KEY`). **Jamais dans GitHub.** Ton pseudo, ta clé et tes réglages des versions 11 et 12 sont repris.
 
 ## Checklist de test hors live
 
 Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages pour voir l'effet de chaque test.
 
-1. **Réglages** → **« Chat GP F1 — version 12 »**. Sinon, c'est encore l'ancienne version.
+1. **Réglages** → **« Chat GP F1 — version 13 »**. Sinon, c'est encore l'ancienne version.
 2. **Pilotes : les 7 couleurs** → ✅ 7 F1 de couleurs différentes.
 3. **Grille pleine de robots** → ✅ « 1 spectateur + 19 robots ». **Plusieurs pilotes** → ✅ 6/6.
 4. **Pseudo interdit** → 🛡️ et bande rouge « Un pilote au pseudo interdit a été recalé. »
-5. **BOOST** → flamme bleue. **Spam de BOOST** → fumée, 🔥, bande rouge sous la consigne. **BOX** → arrêt au stand.
+5. **BOOST** → flamme bleue. **Spam de BOOST** → fumée, 🔥, bande rouge sous la ligne des cœurs. **BOX** → arrêt au stand.
 6. **Cadeaux** 1 pièce, moyen, gros, série, sans valeur → +5, +10, +30, +10, +5 s, flammes de plus en plus grandes.
 7. **Nouvel abonné** → bandeau bleu et annonce vocale. **Tapotages** → +25. **Pluie de cœurs** → flammes roses.
 8. **Prise de tête**, **Tête-à-queue**, **Voiture de sécurité**, **Pluie / vent** (deux fois), **Dernier tour** → ✅, bandeau et effet en piste.
@@ -130,7 +139,7 @@ Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages
 
 ## Sécurité
 
-- Filtre des pseudos inchangé, côté serveur et côté page, avant tout affichage et toute parole.
+- Filtre des pseudos côté serveur et côté page, avant tout affichage et toute parole. Correction d'audit Plume (v13) : « enfant nu » et « gros porc » et leurs variantes collées sont désormais recalés des deux côtés (61/61 attaques bloquées, 42/42 pseudos normaux libres aux tests hors live).
 - Le texte du chat ne quitte jamais le serveur : seuls les mots-clés du jeu sont transmis.
 - Garde aussi tes mots-clés bloqués actifs dans TikTok. Le filtre contrôle le pseudo, pas la photo de profil.
 
@@ -142,7 +151,7 @@ Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages
 
 ## Retour arrière
 
-Renvoie sur GitHub les 4 fichiers de la version 11, avec les mêmes noms.
+Renvoie sur GitHub les 4 fichiers de la version 12, avec les mêmes noms.
 
 ## Crédits
 
