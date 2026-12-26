@@ -1,4 +1,4 @@
-// Chat GP F1 — version 11 : sert le jeu et lui transmet le chat d'un live TikTok.
+// Chat GP F1 — version 12 : sert le jeu et lui transmet le chat d'un live TikTok.
 // Sécurité : les pseudos passent le filtre de Marco côté serveur, avant tout
 // envoi à la page. Un pseudo interdit ne transite jamais jusqu'à l'affichage :
 // la page reçoit seulement un événement « blocked » sans nom.
@@ -160,7 +160,7 @@ const TERMES_PSEUDO = [
   'connard', 'connasse', 'salope', 'putain', 'encule', 'batard', 'abruti', 'idiot',
   'imbecile', 'bouffon', 'tocard', 'debile', 'cretin', 'enfoire', 'salopard', 'ordure',
   'pourriture', 'raclure', 'couillon', 'salaud', 'clochard', 'merde', 'fdp', 'ntm',
-  'salepute', 'groslard', 'grosporc', 'enfantnu', 'mineurnu', 'fillettenu', 'poufiasse', 'porno', 'branle', 'masturbation', 'fellation', 'sodomie',
+  'salepute', 'groslard', 'poufiasse', 'porno', 'branle', 'masturbation', 'fellation', 'sodomie',
   'couilles', 'nichons', 'violeur', 'pedophile', 'inceste', 'onlyfans', 'sextape',
   'raciste', 'fasciste', 'antisemite', 'homophobe', 'xenophobe', 'islamophobe',
   'supremaciste', 'genocide', 'shoah', 'holocauste', 'djihad', 'kamikaze', 'attentat',
@@ -301,7 +301,7 @@ function follow(name, room) {
       giftType: nombre(g.giftType, g.type, d.giftType, g.combo ? 1 : 0),
       ...(d.repeatEnd == null ? {} : { repeatEnd: !!Number(d.repeatEnd) }),
       diamondCount: nombre(g.diamondCount, g.diamond_count, d.diamondCount, g.giftValue, d.giftValue, g.value, g.coins, g.coinCount, ext.diamondCount, ext.diamond_count),
-      repeatCount: nombre(d.repeatCount, d.repeat_count, g.repeatCount, d.count),
+      repeatCount: nombre(d.repeatCount, d.repeat_count, d.comboCount, g.repeatCount, d.count),
       totalDiamondCount: nombre(d.totalDiamondCount, g.totalDiamondCount, d.total_diamond_count)
     });
   });

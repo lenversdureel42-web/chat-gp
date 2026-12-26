@@ -1,22 +1,18 @@
-# Chat GP F1 — version 11
+# Chat GP F1 — version 12
 
-Une course de Formule 1 pilotée par le chat de ton live TikTok. Chaque spectateur écrit une **couleur** pour avoir sa F1, **BOOST** pour accélérer, **BOX** pour les pneus. Le jeu tourne tout seul en boucle : grille → feux → course → podium → grille suivante.
+Une course de Formule 1 pilotée par le chat de ton live TikTok. Chaque spectateur écrit une **couleur** pour avoir sa F1, **BOOST** pour accélérer, **BOX** pour les pneus. Des robots complètent la grille, un commentateur vocal anime la course, et tout tourne en boucle : grille → feux → course → podium → grille suivante.
 
 ## Règles du jeu
 
 | Action du spectateur | Effet visible |
 |---|---|
-| Écrit **BLEU, ROUGE, NOIR, VERT, JAUNE, ORANGE** ou **VIOLET** | Sa F1 apparaît sur la grille avec son pseudo, bandeau « rejoint en ROUGE ». En pleine course, il entre en piste à l'arrière. Pendant le podium, sa couleur est gardée pour la course suivante. |
-| Écrit **BOOST** ou **TURBO** en course | Flamme bleue, traînées, ligne bleue au classement. Pendant les feux rouges : départ canon automatique. |
-| Écrit **BOX** | Passage par les stands, cercle vert, barre de pneus qui se remplit. |
-| Écrit **1, 2 ou 3** pendant la grille | Vote pour le prochain circuit (on peut changer d'avis). |
-| **Tapote** l'écran | Compteur de cœurs et jauge. Jauge pleine : Pluie de cœurs, turbo pour tous les pilotes du chat. |
-| Envoie un **cadeau** | Flamme dorée, bandeau, compte à rebours 🎁 à côté du pseudo et au classement. |
-| **S'abonne** | Bandeau en grand et boost de 5 s, une fois par live. |
-
-- Un pilote reste inscrit d'une course à l'autre avec sa couleur, tant qu'il a joué, tapoté ou offert un cadeau dans les 7 dernières minutes.
-- BOOST écrit par quelqu'un qui n'a pas encore de F1 : il rejoint la course avec une couleur au hasard, puis il peut en changer pour la suivante.
-- Changer de couleur en pleine course compte pour la course suivante.
+| Écrit **BLEU, ROUGE, NOIR, VERT, JAUNE, ORANGE** ou **VIOLET** | Sa F1 apparaît avec son pseudo et prend la place d'un robot. En pleine course, il entre à l'arrière. Pendant le podium, sa couleur compte pour la course suivante. |
+| Écrit **BOOST** ou **TURBO** en course | Flamme bleue, traînées, ligne bleue au classement. Pendant les feux ou derrière la voiture de sécurité, le BOOST part tout seul au bon moment. |
+| Écrit **BOX** | Passage par les stands, cercle vert, pneus qui se remplissent. |
+| Écrit **1, 2 ou 3** pendant la grille | Vote pour le prochain circuit. |
+| **Tapote** l'écran | Compteur et jauge. Jauge pleine : Pluie de cœurs, flammes roses pour tous les spectateurs. |
+| Envoie un **cadeau** | Flamme orange et or, de plus en plus grande selon le palier, et compte à rebours 🎁. |
+| **S'abonne** | Bandeau en grand, annonce vocale, boost de 5 s, une fois par live. |
 
 ## Tous les chiffres
 
@@ -26,107 +22,127 @@ Ils sont regroupés en haut du code de `index.html`, dans le bloc `BAL`.
 |---|---|
 | **BOOST du chat** | +15 % en virage, jusqu'à +28 % en ligne droite, pendant 2,4 s |
 | **Énergie** | coûte 34 sur 100, remonte de 7 par seconde, 6 s entre deux BOOST |
-| **Surchauffe** | 4 BOOST envoyés trop tôt = 3 s à 80 % de la vitesse |
+| **Surchauffe** | 4 BOOST envoyés trop tôt = 3 s à 80 % de la vitesse, avec un petit risque de tête-à-queue |
 | **Pneus** | alerte sous 25 %, jusqu'à −20 % de vitesse, risque de tête-à-queue sous 10 % |
 | **BOX** | arrêt de 2,2 s, pneus à 100 % |
-| **Boost cadeau** | +24 % en virage, jusqu'à +38 % en ligne droite |
+| **Boost cadeau ou abonné** | +24 % en virage, jusqu'à +38 % en ligne droite |
 | **Paliers cadeaux** | 1 à 49 pièces = 5 s · 50 à 499 = 10 s · 500 et plus = 30 s · valeur inconnue = 5 s · 60 s cumulées maximum |
 | **Séries** | valeur totale comptée une fois, à la fin ou après 8 s de silence |
 | **Pluie de cœurs** | turbo 3 s, énergie pleine, pneus +20 % ; objectif 200, puis 300, 400… (maximum 5 fois le départ) |
-| **Nouvel abonné** | 5 s |
-| **Niveau tiré au sort** | spectateurs 96,8 à 100,2 % · robots 93,2 à 98,7 % |
-| **Durées** | grille 30 s · feux 5,6 s · course de 4 tours : environ 2 min 15 à 3 min 15 selon le circuit · podium 14 s |
+| **Niveau tiré au sort** | spectateurs 96,8 à 100,2 % · robots 93,6 à 99,1 % |
+| **Tête-à-queue** | 2 s de glissade, puis ça repart ; 2 à 3 par course au total |
+| **Pluie ou vent** | une fois par course, 13 s ou 9 s, jamais dans le dernier tour |
+| **Voiture de sécurité** | environ 2 courses sur 3, 10 s, jamais au premier ni au dernier tour ; il faut au moins 3 tours |
+| **Durées** | grille 30 s · feux 5,6 s · course de 4 tours : environ 2 min 20 à 3 min 20 · podium 14 s |
 | **Rappels** | toutes les 90 s (60 ou 120 au choix) |
-| **Événements** | pluie 13 s, vent 9 s, voiture de sécurité 10 s ; un seul par course |
 
-Le boost cadeau ne s'écoule ni pendant un arrêt au stand ni pendant un tête-à-queue. Les secondes non utilisées à l'arrivée sont gardées pour le départ suivant.
+Le boost cadeau ne s'écoule ni au stand, ni en tête-à-queue, ni derrière la voiture de sécurité. Les secondes non utilisées à l'arrivée sont gardées pour le départ suivant.
 
 ### Équilibrage mesuré en simulation
 
-Course de 20 F1, 64 manches, places de départ au hasard, 8 profils de pilotes dans la même course :
+20 F1, 128 courses, places de départ au hasard, 8 profils dans la même course :
 
 | Profil | Place moyenne | Victoires |
 |---|---|---|
-| Booste dès que l'énergie le permet, et va au stand | 2,3 | 52 % |
-| Booste de temps en temps, et va au stand | 4,0 | 22 % |
-| Spamme BOOST chaque seconde | 4,1 | 20 % |
-| Booste bien mais ne va jamais au stand | 6,6 | 0 % |
-| Gros cadeau (30 s) mais n'écrit jamais BOOST | 6,5 | 3 % |
-| N'écrit que sa couleur et BOX | 11,2 | 0 % |
-| N'écrit que sa couleur | 14,8 | 0 % |
+| Booste dès que l'énergie le permet, et va au stand | 2,0 | 50 % |
+| Booste de temps en temps, et va au stand | 3,9 | 23 % |
+| Spamme BOOST chaque seconde | 3,7 | 14 % |
+| Booste bien mais ne va jamais au stand | 7,1 | 2 % |
+| Gros cadeau (30 s) mais n'écrit jamais BOOST | 7,5 | 6 % |
+| N'écrit que sa couleur et BOX | 12,2 | 0 % |
+| N'écrit que sa couleur | 15,0 | 0 % |
 
-- **Couleurs** : la couleur n'entre dans aucun calcul de vitesse. Vérifié sur 240 courses à niveau égal : place moyenne entre 10,1 et 10,9 pour les 7 couleurs, l'écart normal du hasard autour de 10,5.
-- **Robots** : seul contre 19 robots, un spectateur qui booste bien gagne environ 8 fois sur 10 ; un spectateur qui ne fait rien finit en moyenne 14e.
+- **Couleurs** : la couleur n'entre dans aucun calcul de vitesse. Sur 240 courses à niveau égal, place moyenne entre 10,4 et 10,6 pour les 7 couleurs.
+- **Robots** : seul contre 19 robots, un spectateur qui booste bien gagne environ 8 fois sur 10 ; un spectateur inactif finit en moyenne 15e.
 
-## Les 8 circuits
+## Grille, robots et plafonds
 
-Monaco, Spa-Francorchamps, Monza, Silverstone, Suzuka, Interlagos, Zandvoort, Las Vegas. Les tracés viennent de vraies coordonnées GPS et sont courus dans le vrai sens. La piste du jeu est beaucoup plus large que la vraie pour que les F1 restent lisibles : certains virages serrés sont donc arrondis, et l'épingle de Monaco est agrandie. À Suzuka, le « 8 » passe bien sur un pont. La mini-carte garde le nord en haut.
+- **20 F1 au départ** par défaut (réglable de 6 à 40), robots compris. Robots coupés : 4 F1 minimum pour que la boucle continue.
+- **40 F1 maximum en piste**, limite réelle. Tant qu'il reste des robots, un spectateur prend la place d'un robot. Sans robot, la grille grandit jusqu'à 40.
+- **Au-delà de 40 spectateurs** : liste d'attente, prioritaire à la course suivante. Leurs boosts sont gardés. Avant le départ, un cadeau ou un abonnement fait entrer tout de suite, à la place d'un pilote sans boost qui passe en tête de la liste d'attente. En pleine course avec 40 spectateurs, l'entrée se fait à la course suivante.
+- **Affichage** : 14 F1 dessinées en détail à l'écran au maximum ; les autres sont dessinées sans ombre ni traînée. 7 étiquettes de pseudo au maximum. 320 particules au maximum.
+- **Fluidité** : sous 48 images par seconde pendant 2 s, les effets baissent d'un cran (2 crans possibles). Ils remontent après 15 s fluides.
+- Un pilote reste inscrit tant qu'il a joué, tapoté ou offert un cadeau dans les 7 dernières minutes.
 
-Sur « Chacun son tour », le jeu propose au vote les 3 circuits vus il y a le plus longtemps. Jamais deux fois le même de suite.
+## Bandeaux de course
+
+Un seul à la fois, par priorité :
+
+1. Voiture de sécurité, pluie ou vent, arrivée
+2. Cadeau, abonné, Pluie de cœurs
+3. Dernier tour
+4. Prise de tête (12 s minimum entre deux)
+5. Remontée d'au moins 5 places en 6 s grâce à un boost (28 s), tête-à-queue (15 s), meilleur tour (22 s)
+6. Rappels
+
+Aucun bandeau pendant les feux. Au podium, ils attendent 5 s. Une information de course vieille de 6 s est abandonnée. « Meilleur tour » compte les tours complets sans arrêt au stand, sans tête-à-queue et sans voiture de sécurité.
+
+## Commentateur vocal
+
+- Voix française gratuite de ton appareil. Aucun service, aucune clé, aucun fichier audio.
+- 32 familles de phrases, plus de 200 phrases. Toutes les phrases d'une famille passent avant qu'une seule revienne.
+- Une seule voix à la fois, jamais coupée par une autre phrase. Priorité au départ, à l'arrivée, au podium, puis aux cadeaux, abonnés et événements, puis à la course, puis aux rappels.
+- Environ 7 à 8 phrases par minute en simulation. Un commentaire d'ambiance seulement après 16 s de silence.
+- Moteur et musique descendent à 28 % pendant la voix, puis remontent.
+- Il ne dit que des pseudos filtrés. Le filtre repasse juste avant de parler : au moindre doute, il dit « un pilote ». Les longues suites de chiffres d'un pseudo ne sont pas lues.
+- Réglages → Son : couper ou remettre, volume dédié, bouton **Tester la voix**.
+
+## Valeur des cadeaux : champs lus par le serveur
+
+- **Valeur d'un cadeau** : `giftDetails.diamondCount` ou `gift.diamondCount`, puis `diamond_count`, `giftValue`, `value`, `coins`, `coinCount`, `extendedGiftInfo`.
+- **Nombre** : `repeatCount`, puis `repeat_count`, `comboCount`, `count`.
+- **Total déjà calculé** : `totalDiamondCount`, s'il existe.
+- **Fin de série** : `repeatEnd`, avec `groupId` pour ne pas compter deux fois.
+
+Les premiers noms de chaque ligne sont ceux déclarés par `tiktok-live-connector` 2.6.0. **À ton premier vrai live**, avant d'annoncer les cadeaux : fais envoyer une rose (5 s attendues), puis un cadeau de 50 pièces ou plus (10 s attendues). Si le deuxième donne 5 s, la valeur n'arrive pas.
 
 ## Mise en ligne
 
-### 1. GitHub
+1. **GitHub** : dépôt **chat-gp**, **Add file > Upload files**, envoie `index.html`, `server.js`, `package.json`, `README.md` (exactement ces noms, sans « (1) »), puis **Commit changes**.
+2. **Render** redéploie tout seul. Rien à changer : Build `npm install`, Start `npm start`. Attends quelques minutes, puis recharge la page.
+3. **Si l'ancienne version s'affiche encore** : supprime le raccourci de l'écran d'accueil, ouvre l'adresse Render dans Safari, recharge, puis recrée le raccourci (**Partager > Sur l'écran d'accueil**).
 
-1. Ouvre ton dépôt **chat-gp** sur github.com.
-2. **Add file > Upload files**, envoie les 4 fichiers : `index.html`, `server.js`, `package.json`, `README.md`. Exactement ces noms, sans « (1) ».
-3. **Commit changes**. Les anciens fichiers sont remplacés.
-
-### 2. Render
-
-Render redéploie tout seul. Rien à changer : Build `npm install`, Start `npm start`. Attends quelques minutes, puis recharge la page.
-
-**Si l'ancienne version s'affiche encore** : supprime le raccourci de l'écran d'accueil, ouvre l'adresse Render dans Safari, recharge, puis recrée le raccourci (**Partager > Sur l'écran d'accueil**).
-
-### 3. Clé Euler Stream
-
-- **Dans le jeu** : Réglages → Connexion TikTok → Clé API Euler Stream, puis **Connecter**. Elle reste sur ton iPhone et n'est envoyée qu'à ton serveur Render.
-- **Ou dans Render** : onglet **Environment**, variable `EULER_KEY`.
-
-**Jamais la clé dans GitHub.** Ton pseudo et ta clé déjà enregistrés avec la version 10 sont repris. Les tours, la grille et les volumes repartent sur les réglages F1.
+**Clé Euler Stream** : dans le jeu (Réglages → Connexion TikTok) ou dans Render (onglet **Environment**, variable `EULER_KEY`). **Jamais dans GitHub.** Ton pseudo, ta clé et tes réglages de la version 11 sont repris.
 
 ## Checklist de test hors live
 
-Si ton live est relié, appuie d'abord sur **Déconnecter** : les tests sont bloqués pendant un vrai live.
+Si ton live est relié, appuie d'abord sur **Déconnecter**. Ferme les Réglages pour voir l'effet de chaque test.
 
-1. **Réglages** → tu lis **« Chat GP F1 — version 11 »**. Sinon, c'est encore l'ancienne version.
-2. Écris ton pseudo, ta clé, puis **Connecter** → « Connexion en cours », puis « Live pas encore détecté ». C'est normal hors live. Appuie ensuite sur **Déconnecter**.
-3. **Pilotes : les 7 couleurs** → ✅, et 7 F1 de couleurs différentes sur la grille.
-4. **Pseudo interdit** → 🛡️, et bande rouge « Un pilote au pseudo interdit a été recalé. » Aucun nom affiché.
-5. **Plusieurs pilotes** → ✅ 6/6.
-6. **BOOST** → ✅, flamme bleue. **Spam de BOOST** → ✅, 🔥 au classement. **BOX** → ✅, la F1 s'arrête au stand et ses pneus remontent.
-7. **Cadeau 1 pièce / moyen / gros / série / sans valeur** → ✅ avec +5, +10, +30, +10 et +5 s.
-8. **Nouvel abonné** → ✅, bandeau bleu, sans voix.
-9. **Tapotages** → +25 à la jauge. **Pluie de cœurs** → gros titre et turbo pour tous.
-10. **Événement surprise**, trois fois → pluie, vent, voiture de sécurité.
-11. **Vote du circuit** → ✅ avec le gagnant. **Circuit suivant**, 8 fois → tous les tracés.
-12. **Podium** → les 3 marches, les F1, le classement complet, puis retour automatique à la grille.
-13. **Rappel** → un message de rappel. **Départ manuel** → les feux avec 4 pilotes. **Réinitialiser la manche** → nouvelle grille.
-14. **Tester le son** → moteur, musique, bruitages, aucune voix. Règle les trois volumes.
-15. Laisse tourner deux manches sans rien toucher.
+1. **Réglages** → **« Chat GP F1 — version 12 »**. Sinon, c'est encore l'ancienne version.
+2. **Pilotes : les 7 couleurs** → ✅ 7 F1 de couleurs différentes.
+3. **Grille pleine de robots** → ✅ « 1 spectateur + 19 robots ». **Plusieurs pilotes** → ✅ 6/6.
+4. **Pseudo interdit** → 🛡️ et bande rouge « Un pilote au pseudo interdit a été recalé. »
+5. **BOOST** → flamme bleue. **Spam de BOOST** → fumée, 🔥, bande rouge sous la consigne. **BOX** → arrêt au stand.
+6. **Cadeaux** 1 pièce, moyen, gros, série, sans valeur → +5, +10, +30, +10, +5 s, flammes de plus en plus grandes.
+7. **Nouvel abonné** → bandeau bleu et annonce vocale. **Tapotages** → +25. **Pluie de cœurs** → flammes roses.
+8. **Prise de tête**, **Tête-à-queue**, **Voiture de sécurité**, **Pluie / vent** (deux fois), **Dernier tour** → ✅, bandeau et effet en piste.
+9. **Vote du circuit** → le gagnant. **Circuit suivant**, 8 fois → tous les tracés.
+10. **Podium** → 3 marches, classement complet, puis retour à la grille. **Rappel**, **Départ manuel**, **Réinitialiser** → ✅.
+11. **Tester le son**, puis **Tester la voix** → le moteur baisse pendant la phrase. Déplace **Volume commentateur**, reteste. Décoche **Commentateur vocal** → il se tait, même après avoir rechargé la page.
+12. **Voix et pseudo interdit** → 🛡️ « jamais prononcé ».
+13. Laisse tourner deux manches sans rien toucher.
 
 ## À chaque live
 
 1. Ouvre le jeu depuis ton adresse Render (une minute de réveil après une pause).
-2. Touche l'écran une fois : l'iPhone l'exige pour activer le son.
-3. Lance ton live TikTok en partage d'écran, puis reviens sur le jeu.
-4. Active « Ne pas déranger ».
+2. Touche l'écran une fois : l'iPhone l'exige pour le son et la voix.
+3. Lance ton live en partage d'écran, puis reviens sur le jeu. Active « Ne pas déranger ».
 
 ## Sécurité
 
-- Le filtre des pseudos est identique à celui de la version 10, côté serveur et côté page. Il passe avant tout affichage : commentaire, cadeau, abonnement, vote, tapotage.
-- Nouveau : le texte du chat ne quitte plus le serveur. Seuls les mots-clés du jeu sont transmis à la page.
-- Aucun filtre par liste n'est complet : garde aussi tes mots-clés bloqués actifs dans TikTok. Le filtre contrôle le pseudo, pas la photo de profil.
+- Filtre des pseudos inchangé, côté serveur et côté page, avant tout affichage et toute parole.
+- Le texte du chat ne quitte jamais le serveur : seuls les mots-clés du jeu sont transmis.
+- Garde aussi tes mots-clés bloqués actifs dans TikTok. Le filtre contrôle le pseudo, pas la photo de profil.
 
-## À valider en vrai live
+## À valider en vrai
 
-- La connexion réelle à TikTok. `tiktok-live-connector` est un outil non officiel, TikTok peut le bloquer.
-- Le format réel des cadeaux et des abonnements. Si la valeur n'arrive pas, le cadeau donne 5 s.
-- La fluidité, la chaleur et le son sur ton iPhone pendant un long live.
+- La connexion TikTok et le format réel des cadeaux et abonnements (outil non officiel, TikTok peut le bloquer).
+- Sur ton iPhone : la qualité de la voix, son volume (certaines versions d'iOS ignorent le réglage de volume de la voix), et si TikTok la capte bien dans le partage d'écran.
+- La fluidité et la chaleur sur un long live, la lisibilité du classement et de la mini-carte à l'antenne.
 
 ## Retour arrière
 
-Renvoie sur GitHub les 4 fichiers de la version 10, avec les mêmes noms.
+Renvoie sur GitHub les 4 fichiers de la version 11, avec les mêmes noms.
 
 ## Crédits
 
@@ -151,7 +167,3 @@ Tracés : [f1-circuits](https://github.com/bacinger/f1-circuits), licence MIT. D
 > LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
-
-## Avant d'annoncer les cadeaux en live (important)
-
-Teste d'abord avec une rose (1 pièce, boost 5 s), puis un cadeau de 50 pièces ou plus (boost 10 s attendu). Si le deuxième donne aussi 5 s, TikTok/Euler ne transmet pas la valeur du cadeau : dans ce cas, n'annonce pas les paliers 10 s / 30 s aux spectateurs tant que ce n'est pas réglé.
